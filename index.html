@@ -92,7 +92,7 @@ input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2p
 .code{font-family:"Suez One";font-size:clamp(48px,7vw,104px);letter-spacing:.12em;line-height:1;color:var(--gold);direction:ltr;text-align:right}
 @media(max-width:600px){.join{grid-template-columns:1fr}}
 .stage{width:min(100%,96vh);aspect-ratio:16/9;margin:0 auto;border-radius:20px;overflow:hidden;background:#091240;box-shadow:0 20px 60px rgba(0,0,0,.35)}.stage svg{display:block;width:100%;height:100%}
-.stage .hid{opacity:0;transition:opacity .7s}.stage .hid.on{opacity:1}
+.stage .hid{opacity:0;transition:opacity .7s}.stage .hid.on{opacity:1}.stage .mo{transition:transform 3s ease-in-out,opacity .7s}#jAll{transition:opacity 1s}
 .cbarw{width:min(100%,96vh);margin:0 auto;height:6px;border-radius:3px;background:#0d1b57;overflow:hidden}.cbarw i{display:block;height:100%;width:0;background:var(--fl)}
 .cap{width:min(100%,96vh);margin:0 auto;text-align:center;font-size:clamp(20px,2.3vw,34px);font-weight:700;min-height:2.6em;text-wrap:balance}
 .pulse{animation:pl 1s ease-in-out infinite alternate}@keyframes pl{to{transform:scale(1.08)}}
@@ -233,6 +233,22 @@ const $=s=>document.querySelector(s);
 const app=$('#app');
 /* ---- video clips: original animated scenes, 30-35 seconds each ---- */
 const VQ=[
+['s',`היכן נלחם יהודה המכבי בשרון, שר צבא סוריה?`,[`במעלה בית חורון`,`בעמק יזרעאל`,`ליד יריחו`,`בחוף עזה`],`"ויבוא עד מעלה בית חורון, ויצא יהודה לקראתו במתי מעט" (מקבים א ג, טז). בית חורון שולטת בדרך העולה מהשפלה לירושלים.`,'b_horon',1],
+['s',`מה ענה יהודה ללוחמיו שחששו כי הם מעטים ורעבים?`,[`הניצחון אינו ברוב החיילים, אלא בכוח מן השמיים`,`נחכה לתגבורת מירושלים`,`נסוג אל המערות ונחכה`,`נשלח שליחים לבקש שלום`],`יהודה אמר שלא ברוב חיל תלוי הניצחון, אלא בגבורה מן השמיים, ושהם נלחמים על נפשם ועל תורתם (מקבים א ג, יח-כב).`,'b_horon',2],
+['s',`מה קרה לצבא שרון בסוף הקרב בבית חורון?`,[`כשמונה מאות נפלו, והשאר ברחו לארץ פלשתים`,`כולם נשבו בידי יהודה`,`הם הצליחו לעלות לירושלים`,`הם נסוגו לפני שהתחיל הקרב`],`"ויפלו מהם כשמונה מאות איש, והנותרים נסו לארץ פלשתים" (מקבים א ג, כד).`,'b_horon',2],
+['s',`היכן חנה הצבא הגדול של ניקנור וגורגיאס?`,[`בעמאוס, בשפלה`,`בבית צור`,`בתוך ירושלים`,`ביריחו`],`הם חנו "אצל עמאוס בארץ המישור" (מקבים א ג, מ), עם ארבעים אלף רגלים ושבעת אלפים פרשים (ג, לט).`,'b_emmaus',1],
+['s',`כמה לוחמים היו עם יהודה כשתקף את מחנה עמאוס?`,[`כשלושת אלפים`,`כשלוש מאות`,`כשלושים אלף`,`כארבעים אלף`],`כשלושת אלפים איש, "ושריון וחרבות לא היו להם כרצונם" (מקבים א ד, ו), מול ארבעים אלף רגלים ושבעת אלפים פרשים. המספרים לפי ספר מקבים, וחוקרים משערים שמספרי האויב מוגזמים.`,'b_emmaus',2],
+['s',`מה גרם לאנשי גורגיאס לברוח בלי להילחם?`,[`הם ראו עשן עולה מהמחנה שלהם`,`פילים נבהלו ודהרו לעברם`,`סערה גדולה פרצה בהרים`,`שליח המלך ציווה עליהם לחזור`],`גורגיאס מצא את מחנה יהודה ריק. כשחזרו אנשיו, ראו שמחנה עמאוס נשרף והעשן עולה, ונסו לארץ פלשתים (מקבים א ד, יט-כב).`,'b_emmaus',2],
+['s',`היכן נמצאת בית צור, מקום הקרב מול ליסיאס?`,[`דרומית לירושלים, בדרך לחברון`,`על חוף הים`,`בגליל`,`בעבר הירדן`],`בית צור שוכנת בהרי יהודה, בין חברון לירושלים. ליסיאס הגיע מדרום, דרך ארץ אדום (מקבים א ד, כט).`,'b_zur',2],
+['s',`מה היו יחסי הכוחות בקרב בית צור, לפי ספר מקבים?`,[`ליסיאס כ־65 אלף, יהודה כעשרת אלפים`,`שני הצבאות היו שווים בגודלם`,`ליסיאס כשלושת אלפים, יהודה כעשרת אלפים`,`ליסיאס כעשרת אלפים, יהודה כ־65 אלף`],`ליסיאס בא עם שישים אלף לוחמים נבחרים וחמשת אלפים פרשים, ויהודה יצא לקראתו בעשרת אלפים (מקבים א ד, כח-כט). כחמשת אלפים מאנשי ליסיאס נפלו (ד, לד).`,'b_zur',2],
+['s',`מה עשו יהודה ואחיו מיד אחרי הניצחון בבית צור?`,[`עלו לטהר את המקדש`,`יצאו לכבוש את אנטיוכיה`,`חתמו על ברית עם ליסיאס`,`חזרו למודיעין לנוח`],`"הנה נגפו צרינו, נעלה לטהר את המקדש ולחנכו" (מקבים א ד, לו). המזבח נחנך בכ"ה בכסלו (ד, נב).`,'b_zur',1],
+['s',`איזה "נשק" מיוחד היה בצבא המלך בקרב בית זכריה?`,[`פילי מלחמה`,`מרכבות ברזל`,`ספינות מלחמה`,`כלבי קרב`],`בצבא המלך היו מאה אלף רגלים, עשרים אלף פרשים ושלושים ושניים פילים מלומדי מלחמה (מקבים א ו, ל).`,'b_zecharia',1],
+['s',`מה עשה אלעזר בן מתתיהו בקרב בית זכריה?`,[`נכנס מתחת לפיל ודקר אותו, והפיל נפל עליו`,`הוביל את הפרשים לניצחון`,`שבה את המלך הצעיר`,`הצית את מחנה האויב`],`אלעזר, הנקרא אוורן, ראה פיל גדול ומקושט וחשב שעליו המלך. הוא נכנס מתחתיו ודקר אותו, והפיל נפל עליו ומת (מקבים א ו, מג-מו).`,'b_zecharia',2],
+['s',`מה הייתה תוצאת הקרב בבית זכריה?`,[`אנשי יהודה נסוגו מפני הצבא העצום`,`ניצחון גדול ליהודה`,`המלך אנטיוכוס החמישי נהרג`,`הקרב הסתיים בלי נפגעים`],`"ויראו את עוז המלך ואת עזוז החיל, ויסוגו מפניהם" (מקבים א ו, מז). אחר כך שם המלך מצור על ירושלים.`,'b_zecharia',3],
+['s',`כמה לוחמים נשארו עם יהודה בקרב אלעשה, אחרי שרבים עזבו?`,[`שמונה מאות`,`שלושת אלפים`,`מאה`,`עשרת אלפים`],`ליהודה היו שלושת אלפים איש. רבים נבהלו ועזבו, ונשארו שמונה מאות (מקבים א ט, ה-ו), מול עשרים אלף רגלים ואלפיים פרשים של בכחידס (ט, ד).`,'b_elasa',2],
+['s',`מה ענה יהודה כשאנשיו הציעו לו לסגת מאלעשה?`,[`"חלילה לי לעשות דבר הזה, לברוח מפניהם"`,`"נסוג עכשיו, ונשוב מחר"`,`"נשלח שליחים לבקש שלום"`,`"נחכה לאחיי יונתן ושמעון"`],`יהודה אמר: "חלילה לי לעשות דבר הזה לברוח מפניהם. ואם קרב קצנו, ונמותה בגבורה בעד אחינו" (מקבים א ט, י).`,'b_elasa',2],
+['s',`מה קרה ליהודה המכבי בקרב אלעשה?`,[`נפל בקרב, ונקבר במודיעין`,`ניצח וחזר לירושלים`,`נשבה ונלקח לאנטיוכיה`,`נמלט למצרים`],`יהודה נפל בקרב (מקבים א ט, יח), ויונתן ושמעון אחיו קברו אותו בקבר אבותיו במודיעין (ט, יט).`,'b_elasa',1],
+['s',`באיזה יום ניצח יהודה את ניקנור באדשה, ונקבע הדבר ליום שמחה?`,[`י"ג באדר`,`כ"ה בכסלו`,`ט"ו בשבט`,`ל"ג בעומר`],`הקרב באדשה היה בי"ג באדר, וניקנור נפל ראשון. קבעו לעשות את היום הזה בכל שנה ביום שמחה, "יום ניקנור" (מקבים א ז, מג-מט).`,0,3],
 ['h',`האם סדר ההדלקה בסרטון נכון, לפי השולחן ערוך?`,[`לא, צריך להתחיל בנר השמאלי, שנוסף הלילה`,`כן, תמיד מתחילים מהנר הימני`,`כן, סדר ההדלקה לא משנה`,`לא, צריך להדליק את השמש אחרון`],`מניחים את הנרות מימין לשמאל, אבל מתחילים להדליק בנר שנוסף באותו לילה, השמאלי (שו"ע תרעו, ה). בסרטון התחילו מהנר הימני.`,'light'],
 ['h',`מה לא נכון במיקום החנוכייה בסרטון?`,[`היא צריכה להיות בצד שמאל של הפתח, מול המזוזה`,`היא צריכה להיות מעל המשקוף`,`היא צריכה להיות רק בתוך הבית`,`הכול נכון, מניחים אותה ליד המזוזה`],`"מצוה להניחה בטפח הסמוך לפתח", ולהלכה משמאל, "כדי שתהא נר חנוכה משמאל ומזוזה מימין" (שבת כב ע"א). בסרטון החנוכייה הונחה מימין, ליד המזוזה.`,'door'],
 ['h',`הסביבון נפל על ג. לפי כללי המשחק המקובלים, מה יואב עושה?`,[`לוקח את כל הקופה`,`לוקח חצי מהקופה`,`לא לוקח כלום`,`מוסיף מטבע לקופה`],`לפי הכללים העממיים, שמקורם ביידיש: נ (נישט) כלום, ג (גאנץ) הכול, ה (האלב) חצי, פ או ש (שטעל) מוסיפים לקופה.`,'dreidel'],
@@ -341,6 +357,67 @@ function spin(tg=1,cx=600,cy=560){const dr=document.getElementById('dr'),fl=docu
     const tilt=p<1?7*Math.sin(p*60)*(1-p):14;dr.setAttribute('transform',`translate(${cx} ${cy}) rotate(${tilt.toFixed(2)} 0 140)`);
     if(p>=1)clearInterval(id)},30);clipT.push(id)}
 function stopClip(){clipT.forEach(t=>{clearTimeout(t);clearInterval(t)});clipT=[]}
+/* ---- battle clips: original animated maps (no people drawn), based on 1 Maccabees ---- */
+const BM=(()=>{
+  const defs=`<defs><marker id="ahR" markerUnits="userSpaceOnUse" markerWidth="40" markerHeight="40" refX="20" refY="20" orient="auto"><path d="M0 4L40 20L0 36z" fill="#e5484d"/></marker><marker id="ahB" markerUnits="userSpaceOnUse" markerWidth="40" markerHeight="40" refX="20" refY="20" orient="auto"><path d="M0 4L40 20L0 36z" fill="#2f6bff"/></marker>
+  <radialGradient id="smk"><stop offset="0" stop-color="#555" stop-opacity=".85"/><stop offset="1" stop-color="#555" stop-opacity="0"/></radialGradient></defs>`;
+  const bg=`<rect width="1600" height="900" fill="#efe0b8"/><path d="M0 0H210C180 200 230 420 170 620C140 760 190 840 170 900H0z" fill="#7fb3d5"/>
+  <text x="70" y="470" font-family="Rubik" font-size="34" fill="#356d93" transform="rotate(-90 70 470)" text-anchor="middle">הים הגדול</text>
+  <path d="M700 0C760 160 690 320 760 470C820 620 760 760 820 900H1600V0z" fill="#d9c48f"/><path d="M880 0C930 200 870 380 940 520C990 650 940 800 980 900H1600V0z" fill="#c9b077"/>
+  <path d="M1420 0C1400 300 1450 600 1420 900" stroke="#7fb3d5" stroke-width="14" fill="none"/><text x="1470" y="160" font-family="Rubik" font-size="26" fill="#356d93">הירדן</text>
+  <text x="420" y="120" font-family="Rubik" font-size="30" fill="#8a6f3a" text-anchor="middle">השפלה</text><text x="1150" y="120" font-family="Rubik" font-size="30" fill="#6e5520" text-anchor="middle">הרי יהודה</text>
+  <g font-family="Rubik" font-size="22" fill="#6e5520"><path d="M1540 60v60M1520 80l20-20 20 20" stroke="#6e5520" stroke-width="4" fill="none"/><text x="1540" y="148" text-anchor="middle">צפון</text></g>`;
+  const pl=(x,y,name,big)=>`<g><circle cx="${x}" cy="${y}" r="${big?14:10}" fill="${big?'#13277a':'#3d2f12'}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y-22}" text-anchor="middle" font-family="Suez One" font-size="${big?36:30}" fill="#2a1d00" stroke="#efe0b8" stroke-width="6" paint-order="stroke">${name}</text></g>`;
+  const force=(id,x,y,n,side,label,hid=true)=>{const col=side==='J'?'#2f6bff':'#e5484d',c=Math.ceil(Math.sqrt(n*1.6)),s=22;let r='';
+    for(let k=0;k<n;k++)r+=`<rect x="${(k%c)*s-c*s/2}" y="${Math.floor(k/c)*s}" width="${s-4}" height="${s-4}" rx="4" fill="${col}"/>`;
+    return `<g id="${id}" class="${hid?'hid ':''}mo" style="transform:translate(0px,0px)"><g transform="translate(${x} ${y})">${r}<text x="0" y="-16" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="30" fill="${side==='J'?'#13277a':'#9b1c22'}" stroke="#efe0b8" stroke-width="6" paint-order="stroke">${label}</text></g></g>`};
+  const ar=(id,d,side)=>`<path id="${id}" class="hid" d="${d}" fill="none" stroke="${side==='J'?'#2f6bff':'#e5484d'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${side==='J'?'none':'26 16'}" marker-end="url(#ah${side==='J'?'B':'R'})"/>`;
+  const el=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="34" ry="22" fill="#8d8d8d"/><circle cx="34" cy="-10" r="16" fill="#8d8d8d"/><path d="M46 -4 q10 22 -2 34" stroke="#8d8d8d" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="-26" y="12" width="10" height="20" fill="#7a7a7a"/><rect x="14" y="12" width="10" height="20" fill="#7a7a7a"/><rect x="-14" y="-40" width="34" height="20" rx="4" fill="#9b1c22"/></g>`;
+  const smoke=(id,x,y)=>`<g id="${id}" class="hid">${[[0,0,70],[50,-60,60],[-40,-100,80],[20,-170,90]].map(([a,b,r])=>`<circle cx="${x+a}" cy="${y+b}" r="${r}" fill="url(#smk)"/>`).join('')}<path d="M${x-40} ${y+20}q20-50 40-10q15-40 40 10z" fill="#ff8a1f"/></g>`;
+  const S=svg=>C(defs+bg+svg);
+  return {S,pl,force,ar,el,smoke};
+})();
+const rot=(id,deg)=>{const e=document.getElementById(id);if(e)e.style.transform=`rotate(${deg}deg)`};
+Object.assign(CLIPS,{
+b_horon:{len:31000,svg:BM.S(`${BM.pl(1000,560,'ירושלים',1)}${BM.pl(720,380,'מודיעין')}${BM.pl(860,430,'בית חורון')}${BM.pl(330,650,'ארץ פלשתים')}
+  <path d="M600 470 Q740 450 860 430" stroke="#8a6f3a" stroke-width="10" stroke-dasharray="4 14" fill="none" stroke-linecap="round"/>
+  ${BM.force('sF',560,470,16,'S','צבא שרון')}${BM.force('jF',940,360,4,'J','יהודה')}${BM.ar('a1','M600 520 Q700 500 800 470','S')}${BM.ar('a2','M930 400 Q890 440 760 470','J')}${BM.ar('a3','M520 560 Q440 620 380 640','S')}`),
+ steps:[[0,'מעלה בית חורון: הדרך העולה מן השפלה אל הרי ירושלים.'],[4500,'שרון, שר צבא סוריה, עולה עם צבא גדול כדי להכריע את יהודה.'],[4800,()=>on('sF')],[6500,()=>on('a1')],
+  [10500,'מולו עומדת קבוצה קטנה של לוחמי יהודה, עייפים, ולא אכלו כל היום.'],[10800,()=>on('jF')],
+  [15500,'יהודה אומר: "לא ברוב חיל ניצחון המלחמה, כי אם מן השמיים הגבורה."'],
+  [21000,'לוחמי יהודה מסתערים במורד ההר אל העולים.'],[21000,()=>{on('a2');mv('jF',-110,140)}],
+  [25500,'צבא שרון נשבר: כשמונה מאות נופלים, והשאר בורחים לארץ פלשתים.'],[26000,()=>{on('a3');mv('sF',-130,40)}]]},
+b_emmaus:{len:31000,svg:BM.S(`${BM.pl(1000,560,'ירושלים',1)}${BM.pl(680,560,'עמאוס')}${BM.pl(980,420,'מצפה')}${BM.pl(470,430,'גזר')}
+  ${BM.force('sF',640,600,18,'S','ניקנור וגורגיאס')}${BM.force('gF',640,600,5,'S','גורגיאס')}${BM.force('jF',1000,450,4,'J','יהודה')}
+  ${BM.ar('a1','M700 600 Q820 520 930 470','S')}${BM.ar('a2','M980 480 Q880 560 760 600','J')}${BM.smoke('smk',640,640)}${BM.ar('a3','M600 640 Q520 560 470 470','S')}`),
+ steps:[[0,'עמאוס, בשפלה. כאן חונה צבא ניקנור וגורגיאס: ארבעים אלף רגלים ושבעת אלפים פרשים.'],[600,()=>on('sF')],
+  [6500,'יהודה ואנשיו חונים בהרים, לא הרחק משם.'],[6800,()=>on('jF')],
+  [11000,'בלילה יוצא גורגיאס עם חמשת אלפים רגלים ואלף פרשים, כדי להפתיע את מחנה יהודה.'],[11300,()=>{on('gF');on('a1')}],[12500,()=>mv('gF',330,-140)],
+  [17000,'אבל יהודה כבר יצא! עם שלושת אלפים איש, בלי שריון וחרבות כרצונם, הוא תוקף את מחנה עמאוס עם שחר.'],[17200,()=>{on('a2');mv('jF',-230,190)}],
+  [23000,'מחנה האויב עולה באש והם בורחים. אנשי גורגיאס חוזרים, רואים את העשן, ונסים גם הם.'],[23000,()=>{on('smk');on('a3');mv('sF',-150,-100)}]]},
+b_zur:{len:31000,svg:BM.S(`<g id="lt" class="hid"><circle cx="1000" cy="430" r="46" fill="#ffd166" opacity=".6"/></g>${BM.pl(1000,430,'ירושלים',1)}${BM.pl(980,760,'בית צור')}${BM.pl(960,870,'חברון')}
+  ${BM.force('sF',760,820,18,'S','ליסיאס')}${BM.force('jF',1060,640,6,'J','יהודה')}${BM.ar('a1','M700 880 Q820 840 930 790','S')}${BM.ar('a2','M820 760 Q600 500 520 120','S')}${BM.ar('a3','M1090 660 Q1110 570 1050 480','J')}`),
+ steps:[[0,'בית צור, בדרום, בדרך מחברון לירושלים.'],[4500,'ליסיאס, מושל המלך, מגיע עם שישים אלף לוחמים נבחרים וחמשת אלפים פרשים.'],[4800,()=>{on('sF');on('a1')}],
+  [10500,'יהודה יוצא לקראתו עם עשרת אלפים איש.'],[10800,()=>{on('jF');mv('jF',-40,90)}],
+  [15500,'בקרב פנים אל פנים נופלים כחמשת אלפים מאנשי ליסיאס.'],
+  [21000,'ליסיאס נסוג לאנטיוכיה, ויהודה ואחיו עולים לטהר את המקדש בירושלים.'],[21000,()=>{on('a2');mv('sF',-200,-300)}],[23500,()=>{on('a3');mv('jF',70,-110)}],[26000,()=>on('lt')]]},
+b_zecharia:{len:31000,svg:BM.S(`${BM.pl(1000,430,'ירושלים',1)}${BM.pl(1030,650,'בית זכריה')}${BM.pl(980,800,'בית צור')}
+  ${BM.force('sF',760,830,24,'S','צבא המלך')}<g id="els" class="hid">${BM.el(600,740,.9)}${BM.el(690,720,.9)}${BM.el(780,750,.9)}<g id="bigel" class="mo" style="transform-box:fill-box;transform-origin:center">${BM.el(880,700,1.3)}</g></g>
+  ${BM.force('jF',1050,470,6,'J','יהודה')}${BM.ar('a1','M1040 470 Q1060 540 1050 600','J')}${BM.ar('a2','M1110 590 Q1120 520 1070 460','J')}
+  <g id="star" class="hid"><path d="M880 600l10 24 26 2-20 16 7 25-23-14-23 14 7-25-20-16 26-2z" fill="#ffd166" stroke="#13277a" stroke-width="3"/></g>`),
+ steps:[[0,'שנים אחר כך. המלך הצעיר אנטיוכוס החמישי וליסיאס עולים שוב על יהודה.'],[4500,'הצבא עצום: מאה אלף רגלים, עשרים אלף פרשים ושלושים ושניים פילי מלחמה.'],[4800,()=>{on('sF');on('els')}],
+  [10500,'יהודה יוצא מירושלים ומגיע לבית זכריה.'],[10800,()=>{on('jF');on('a1');mv('jF',30,120)}],
+  [16000,'אלעזר בן מתתיהו רואה פיל מקושט וחושב שעליו המלך. הוא נכנס מתחתיו ודוקר אותו.'],[16500,()=>on('star')],
+  [22500,'הפיל נופל ומוחץ את אלעזר. מול הצבא העצום, אנשי יהודה נסוגים.'],[22500,()=>rot('bigel',80)],[24500,()=>{on('a2');mv('jF',0,0)}]]},
+b_elasa:{len:31000,svg:BM.S(`${BM.pl(1000,620,'ירושלים',1)}${BM.pl(940,360,'אלעשה')}${BM.pl(720,420,'מודיעין')}
+  ${BM.force('sF',1180,330,18,'S','בכחידס')}<g id="jAll">${BM.force('jF',880,400,12,'J','יהודה: 3,000',false)}</g><g id="jFew" class="hid">${BM.force('jF2',880,400,3,'J','נשארו 800',false)}</g>
+  ${BM.ar('a1','M920 380 Q1040 300 1120 260','J')}${BM.ar('a2','M1200 420 Q1080 520 940 470','S')}<g id="mark" class="hid"><circle cx="720" cy="420" r="40" fill="none" stroke="#13277a" stroke-width="6"/></g>`),
+ steps:[[0,'אלעשה, צפונית לירושלים. בכחידס מגיע עם עשרים אלף רגלים ואלפיים פרשים.'],[600,()=>on('sF')],
+  [6500,'ליהודה יש שלושת אלפים לוחמים, אבל רבים נבהלים ועוזבים. נשארים רק שמונה מאות.'],[9000,()=>{const a=document.getElementById('jAll');if(a)a.style.opacity=0;on('jFew')}],
+  [12500,'אנשיו מציעים לסגת ולשוב מחר. יהודה עונה: "חלילה לי לעשות דבר הזה, לברוח מפניהם."'],
+  [18500,'יהודה שובר את האגף הימני של בכחידס ורודף אחריו, אבל האגף השמאלי סוגר עליו מאחור.'],[18500,()=>on('a1')],[20500,()=>on('a2')],
+  [24500,'יהודה המכבי נופל בקרב. אחיו יונתן ושמעון קוברים אותו במודיעין.'],[25000,()=>{const f=document.getElementById('jFew');if(f)f.style.opacity=.25;on('mark')}]]}
+});
 function playClip(name){if(name&&typeof name==='object'){playMedia(name);return}stopClip();const c=CLIPS[name],st=$('#stage'),cap=$('#cap');if(!c||!st)return;st.innerHTML=c.svg;cap.textContent='';
   for(const [t,x] of c.steps)clipT.push(setTimeout(()=>{if(typeof x==='string')cap.textContent=x;else x()},t));
   const t0=performance.now(),bar=$('#cbar');const pid=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/c.len);if(bar)bar.style.width=(p*100)+'%';
@@ -478,7 +555,7 @@ const pres=p=>(p&&p.presence)||{};
 
 /* ---- state ---- */
 let role=null;
-const S={test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:store.get('count',15),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const S={test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:store.get('count2',40),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
 const P={seq:[],bet:null,betKey:'',remote:store.get('remote',false),name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
 
 function onPeers(ch){peers=ch.peers;
@@ -545,7 +622,8 @@ function startGame(){
   const lv=+S.level||0,K={};pool.forEach(i=>K[i]=(lv?Math.abs(diff(i)-lv):0)+Math.random()*.9);const by=(x,y)=>K[x]-K[y];
   const cust=pool.filter(i=>i>=BASEN),rest=pool.filter(i=>!Q[i][4]).sort(by),G={};
   pool.filter(i=>vkey(i)).forEach(i=>(G[vkey(i)]=G[vkey(i)]||[]).push(i));
-  const blocks=shuffle(Object.values(G)).map(g=>g.sort((x,y)=>diff(x)-diff(y)));
+  const gb=shuffle(Object.keys(G).filter(k=>k.startsWith('b_'))),go=shuffle(Object.keys(G).filter(k=>!k.startsWith('b_'))),ord=[];while(gb.length||go.length){if(go.length)ord.push(go.shift());if(gb.length)ord.push(gb.shift())}
+  const blocks=ord.map(k=>G[k].sort((x,y)=>diff(x)-diff(y)));
   let units;
   if(S.count==='all')units=cust.map(i=>[i]).concat(blocks,rest.map(i=>[i]));
   else{units=cust.slice(0,S.count).map(i=>[i]);let left=S.count-units.length;const nb=Math.max(1,Math.round(S.count/8));
@@ -627,7 +705,7 @@ function hostView(){
       <p class="mute small">${pl.length} משתתפים</p></div>
       <div class="card settings">
         <b>נושא</b>${seg('cat',[['m','מעורב'],['h','הלכה ומנהג'],['s','היסטוריה'],['r','חידות'],['z','מאמרי חז"ל']])}
-        <b>מספר שאלות</b>${seg('count',[[10,'10'],[15,'15'],[20,'20'],['all','כל השאלות']])}
+        <b>מספר שאלות</b>${seg('count',[[15,'15'],[20,'20'],[30,'30'],[40,'40'],['all','כל השאלות']])}
         <b>זמן לשאלה</b>${seg('dur',[[15,'15 שניות'],[25,'25 שניות'],[40,'40 שניות']])}
         <b>רמת קושי</b>${seg('level',[['0','מעורב'],['1','קל'],['2','בינוני'],['3','קשה']])}
         <b>סרטונים</b>${seg('vid',[['1','כולל שאלות סרטון'],['0','בלי סרטונים']])}
@@ -804,7 +882,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(id==='music'){musicOn=!musicOn;store.set('music',musicOn);render();musicSync();return}
   if(id==='mute'){muted=!muted;store.set('mute',muted);render();if(S.ph==='vid')playClip(Q[S.list[S.i]][4]);return}
   if(id==='fs'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){};return}
-  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test'].includes(k)?v:(v==='all'?'all':+v);store.set(k,S[k]);render();if(role==='host')pushHost();return}
+  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test'].includes(k)?v:(v==='all'?'all':+v);store.set(k==='count'?'count2':k,S[k]);render();if(role==='host')pushHost();return}
   if(t.dataset.a!==undefined){answer(+t.dataset.a);return}
   if(id==='resume'){resume();return}
   if(id==='afterspin'){if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}return}
