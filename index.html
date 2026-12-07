@@ -555,7 +555,7 @@ const pres=p=>(p&&p.presence)||{};
 
 /* ---- state ---- */
 let role=null;
-const S={test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:store.get('count2',40),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const S={test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:(c=>c==='all'||c>=20?c:40)(store.get('count2',40)),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
 const P={seq:[],bet:null,betKey:'',remote:store.get('remote',false),name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
 
 function onPeers(ch){peers=ch.peers;
@@ -632,7 +632,7 @@ function startGame(){
   S.list=shuffle(units).flat();
   const N=S.list.length;S.betSet=new Set();S.luckySet=new Set();
   if(N>=4){S.betSet.add(N-1);const mid=shuffle([...Array(N).keys()].slice(1,N-1));if(N>=6)S.betSet.add(mid.pop());mid.slice(0,N>=8?3:Math.floor(N/3)).forEach(i=>S.luckySet.add(i))}
-  S.streak={};S.cand={};S.need=Math.max(1,Math.min(8,Math.floor(S.list.length/4)));
+  S.streak={};S.cand={};S.need=Math.max(1,Math.min(8,Math.floor(S.list.length/5)));
   const ns=Math.max(1,Math.round(S.list.length/5));S.stars=new Set(S.list.slice().sort((x,y)=>diff(y)-diff(x)+(Math.random()-.5)*.5).slice(0,ns));
   S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.tscores=Array(nT()).fill(0);S.tgain=[];S.tused=[];S.lastTest=undefined;S.tst=null;S.gid=Math.random().toString(36).slice(2,8);askQ();
 }
@@ -705,7 +705,7 @@ function hostView(){
       <p class="mute small">${pl.length} משתתפים</p></div>
       <div class="card settings">
         <b>נושא</b>${seg('cat',[['m','מעורב'],['h','הלכה ומנהג'],['s','היסטוריה'],['r','חידות'],['z','מאמרי חז"ל']])}
-        <b>מספר שאלות</b>${seg('count',[[15,'15'],[20,'20'],[30,'30'],[40,'40'],['all','כל השאלות']])}
+        <b>מספר שאלות</b><div style="display:grid;gap:4px">${seg('count',[[20,'20'],[30,'30'],[40,'40'],['all','כל השאלות']])}<span class="mute small">כל 4 תשובות נכונות ברצף מדליקות נר. חכם חנוכה: ${S.count==='all'?8:Math.min(8,Math.floor(S.count/5))} נרות.</span></div>
         <b>זמן לשאלה</b>${seg('dur',[[15,'15 שניות'],[25,'25 שניות'],[40,'40 שניות']])}
         <b>רמת קושי</b>${seg('level',[['0','מעורב'],['1','קל'],['2','בינוני'],['3','קשה']])}
         <b>סרטונים</b>${seg('vid',[['1','כולל שאלות סרטון'],['0','בלי סרטונים']])}
