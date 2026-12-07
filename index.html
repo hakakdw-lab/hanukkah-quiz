@@ -502,9 +502,13 @@ const MUS=(()=>{
      bA:'G G D G C D D G',bB:'G G C C D G D G'},
     {bpm:144,A:P('A4 C5 E5 E5 F5 E5 D5 C5 D5 C5 B4 C5 A4:4 E5 E5 F5 E5 D5 C5 D5 E5 C5 B4 G#4 B4 A4:4'),
      B:P('C5 D5 E5 C5 D5 E5 F5 D5 E5 F5 G5 E5 F5:2 E5:2 D5 C5 B4 A4 G#4 A4 B4 G#4 A4:4 r:4'),
-     bA:'A A D A A D E A',bB:'A D C D D E A A'}];
+     bA:'A A D A A D E A',bB:'A D C D D E A A'},
+    {bpm:76,drama:1,A:P('D4:2 F4:2 A4:4 G4:2 F4:2 E4:4 F4 G4 A4 Bb4 A4:4 G4:2 E4:2 D4:4'),
+     B:P('A4:2 D5:2 C5:4 Bb4:2 A4:2 G4:4 A4 Bb4 C5 D5 E5:4 D5:2 C#5:2 D5:4'),
+     bA:'D D G C D D A D',bB:'D C G G A A A D'}];
   // chord tones (semitones above root) per root, chosen to fit each tune's mode
-  const CH=[{D:[0,4,7],G:[0,3,7],C:[0,3,7]},{G:[0,4,7],D:[0,4,7],C:[0,4,7]},{A:[0,3,7],D:[0,3,7],E:[0,4,7],C:[0,4,7]}];
+  const CH=[{D:[0,4,7],G:[0,3,7],C:[0,3,7]},{G:[0,4,7],D:[0,4,7],C:[0,4,7]},{A:[0,3,7],D:[0,3,7],E:[0,4,7],C:[0,4,7]},{D:[0,3,7],G:[0,3,7],C:[0,4,7],A:[0,4,7]}];
+  let mode='nig',yt=null,ytOn=false,ytId0='';
   let ctx=null,out=null,timer=0,ti=0,sec=0,idx=0,nextT=0,seq=null,el=null,playing=false,noise=null;
   function build(k){const t=T[k];const bars=s=>s.split(' ');
     const mel=[...t.A,...t.A,...t.B,...t.B],bass=[...bars(t.bA),...bars(t.bA),...bars(t.bB),...bars(t.bB)];
@@ -519,11 +523,14 @@ const MUS=(()=>{
   function kick(at){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(120,at);o.frequency.exponentialRampToValueAtTime(45,at+.12);g.gain.setValueAtTime(.35,at);g.gain.exponentialRampToValueAtTime(.001,at+.18);o.connect(g).connect(out);o.start(at);o.stop(at+.2)}
   function step(){if(!playing||!ctx)return;
     while(nextT<ctx.currentTime+.35){
-      if(!seq||sec>=seq.bass.length*4){ti=(ti+(seq?1:0))%T.length;seq=build(ti);sec=0;idx=0;ix=0}
+      if(!seq||sec>=seq.bass.length*4||(mode==='drama')!==!!seq.t.drama){const L=mode==='drama'?[3]:[0,1,2];ti=seq&&L.includes(ti)?L[(L.indexOf(ti)+1)%L.length]:L[0];seq=build(ti);sec=0;idx=0;ix=0}
       const e=seq.eighth,at=nextT,bar=Math.floor(sec/4),pos=sec%4,root=seq.bass[bar]||seq.bass[0];
       // melody: start note when its onset reaches this eighth
-      if(sec===ix){const[n,d]=seq.mel[idx]||['r',4];if(n!=='r')lead(hz(n),at,d*e*.95);ix+=d;idx++}
       const r=hz(root+'2'),c=seq.ch[root]||[0,4,7];
+      if(seq.t.drama){if(sec===ix){const[n,d]=seq.mel[idx]||['r',4];if(n!=='r'){tone(hz(n),at,d*e,.11,'sawtooth',1600);tone(hz(n)/2,at,d*e,.07,'triangle',900)}ix+=d;idx++}
+        if(pos===0){tone(r/2,at,e*4,.3,'sawtooth',320);c.forEach(s=>tone(r*2*Math.pow(2,s/12),at,e*4,.035,'sawtooth',900));kick(at);kick(at+e*.5)}
+        if(pos===2)kick(at);if(pos===3&&bar%2)hit(at,.05,2500);sec++;nextT+=e;continue}
+      if(sec===ix){const[n,d]=seq.mel[idx]||['r',4];if(n!=='r')lead(hz(n),at,d*e*.95);ix+=d;idx++}
       if(pos===0||pos===2){tone(pos===0?r:r*Math.pow(2,7/12),at,e*1.6,.22,'triangle',600);kick(at)}
       else{c.forEach(s=>tone(r*2*Math.pow(2,s/12),at,e*.7,.045,'sawtooth',1400));hit(at,.06,6000)}
       sec++;nextT+=e}
@@ -533,7 +540,14 @@ const MUS=(()=>{
     out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(.32,ctx.currentTime,.4);
     if(!playing){playing=true;nextT=ctx.currentTime+.1;timer=setInterval(step,80);step()}}catch(e){}}
   function stopSynth(){if(!ctx||!playing)return;out.gain.setTargetAtTime(0,ctx.currentTime,.25);playing=false;clearInterval(timer);timer=0}
-  function want(on,url){want.last=on;
+  const ytCmd=(f,a)=>{try{yt.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*')}catch(e){}};
+  function want(on,url,md){want.last=on;mode=md||'nig';
+    const yid=url&&ytId(url);
+    if(yid){stopSynth();if(el){el.pause();el=null}
+      if(!yt||ytId0!==yid){if(!on)return;if(yt)yt.remove();ytId0=yid;yt=document.createElement('iframe');yt.setAttribute('allow','autoplay');yt.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0';
+        yt.src=`https://www.youtube-nocookie.com/embed/${yid}?enablejsapi=1&autoplay=1&loop=1&playlist=${yid}&controls=0`;yt.onload=()=>{ytCmd('setVolume',[45]);ytCmd('playVideo')};document.body.appendChild(yt);ytOn=true;return}
+      if(on!==ytOn){ytCmd(on?'playVideo':'pauseVideo');ytOn=on}return}
+    if(yt&&ytOn){ytCmd('pauseVideo');ytOn=false}
     if(url){stopSynth();if(!el||el.dataset.u!==url){if(el)el.pause();el=new Audio(url);el.loop=true;el.volume=.35;el.dataset.u=url}if(on){el.play().catch(()=>{})}else el.pause();return}
     if(el){el.pause();el=null}
     on?startSynth():stopSynth()}
@@ -541,10 +555,12 @@ const MUS=(()=>{
   return{want}
 })();
 let musicOn=store.get('music',true),musicUrl=store.get('musurl','');
+const SONGS='https://www.youtube.com/watch?v=5nNNlXFS-es';
 function musicSync(){
   const media=!!document.querySelector('#stage>*,#hstage>*,#pstage>*,#app video,#app iframe');
-  const ok=musicOn&&role==='host'&&!S.paused&&S.ph!=='vid'&&!media;
-  MUS.want(ok,/^https?:\/\/\S+$/.test(musicUrl)?musicUrl:'')}
+  const md=S.mus||'yt',ok=musicOn&&md!=='0'&&role==='host'&&!S.paused&&S.ph!=='vid'&&!media;
+  const cu=/^https?:\/\/\S+$/.test(musicUrl)?musicUrl:'';
+  MUS.want(ok,md==='yt'?(cu||SONGS):'',md)}
 setInterval(musicSync,700);
 
 /* ---- room: real-time over a public MQTT broker, no accounts ---- */
@@ -577,7 +593,7 @@ const pres=p=>(p&&p.presence)||{};
 
 /* ---- state ---- */
 let role=null;
-const S={test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:(c=>c==='all'||c>=20?c:40)(store.get('count2',40)),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const S={mus:store.get('mus','yt'),test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:(c=>c==='all'||c>=20?c:40)(store.get('count2',40)),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
 const P={seq:[],bet:null,betKey:'',remote:store.get('remote',false),name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
 
 function onPeers(ch){peers=ch.peers;
@@ -741,7 +757,7 @@ function hostView(){
         <b>אופן משחק</b>${seg('mode',[['0','כל אחד לעצמו'],['2','2 קבוצות'],['3','3 קבוצות'],['4','4 קבוצות']])}
         <b>שאלת מבחן למוביל</b>${seg('test',[['0','כבוי'],['2000','בפער 2000'],['3000','בפער 3000'],['5000','בפער 5000']])}
         <b>רמזים</b>${seg('hints',[['1','מותר לבקש רמז'],['0','בלי רמזים']])}
-        <b>מוזיקת רקע</b><div style="display:grid;gap:4px"><input id="musurl" dir="rtl" placeholder="ריק = נעימות חסידיות שמחות. אפשר להדביק קישור לקובץ mp3 משלכם" value="${esc(musicUrl)}"><span class="mute small">מתנגנת כל המשחק ונעצרת לבד בזמן סרטונים. כפתור ההשתקה למעלה.</span></div>
+        <b>מוזיקת רקע</b><div style="display:grid;gap:6px">${seg('mus',[['yt','שירי חנוכה'],['nig','ניגונים שמחים'],['drama','מנגינה דרמטית'],['0','בלי']])}<input id="musurl" dir="rtl" placeholder="לשירי חנוכה: ריק = המחרוזת שבחרת. אפשר להדביק קישור יוטיוב או mp3 אחר" value="${esc(musicUrl)}"><span class="mute small">מתנגנת כל המשחק ונעצרת לבד בזמן סרטונים. כפתור ההשתקה למעלה.</span></div>
       </div>
       <div class="row"><button class="btn" id="go" style="font-size:24px;padding:14px 40px">מתחילים!</button><span class="mute">${Q.length} שאלות במאגר</span></div>`;
   }
@@ -918,7 +934,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(id==='music'){musicOn=!musicOn;store.set('music',musicOn);render();musicSync();return}
   if(id==='mute'){muted=!muted;store.set('mute',muted);render();if(S.ph==='vid')playClip(Q[S.list[S.i]][4]);return}
   if(id==='fs'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){};return}
-  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test'].includes(k)?v:(v==='all'?'all':+v);store.set(k==='count'?'count2':k,S[k]);render();if(role==='host')pushHost();return}
+  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test','mus'].includes(k)?v:(v==='all'?'all':+v);store.set(k==='count'?'count2':k,S[k]);render();if(role==='host')pushHost();return}
   if(t.dataset.a!==undefined){answer(+t.dataset.a);return}
   if(id==='resume'){resume();return}
   if(id==='afterspin'){if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}return}
