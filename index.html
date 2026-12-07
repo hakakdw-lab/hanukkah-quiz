@@ -452,7 +452,7 @@ Q.push(
 ['s',`סדרו לפי הסדר בסיפור "מאי חנוכה" שבגמרא`,[`היוונים טימאו את השמנים בהיכל`,`מלכות בית חשמונאי גברה וניצחה`,`מצאו פך שמן אחד בחותם הכהן הגדול`,`לשנה אחרת קבעו את הימים לחג`],`"כשנכנסו יוונים להיכל טמאו כל השמנים שבהיכל, וכשגברה מלכות בית חשמונאי ונצחום... ולא מצאו אלא פך אחד... לשנה אחרת קבעום" (שבת כא ע"ב).`,0,2,null,1],
 ['r',`סדרו מהמספר הקטן לגדול`,[`מספר בני מתתיהו`,`מספר הנרות במנורת המקדש`,`מספר הנרות בחנוכייה, כולל השמש`,`מספר הנרות בכל ימי החג, בלי השמש`],`5, 7, 9 ו־36.`,0,1,null,1]);
 const BASEN=Q.length;
-const vkey=i=>(i<BASEN&&Q[i]&&typeof Q[i][4]==='string')?Q[i][4]:null;
+const vkey=i=>{const q=Q[i];if(!q||!q[4])return null;if(i<BASEN)return typeof q[4]==='string'?q[4]:null;return typeof q[4]==='object'?'c:'+q[4].u+'|'+(q[4].s|0)+'|'+(q[4].t|0):null};
 function blk(k){if(k==null)k=S.i;if(!S.list)return null;const key=vkey(S.list[k]);if(!key)return null;let a=k,b=k;while(a>0&&vkey(S.list[a-1])===key)a--;while(b<S.list.length-1&&vkey(S.list[b+1])===key)b++;return{pos:k-a+1,n:b-a+1,first:k===a}}
 const sages=()=>Object.entries(S.cand||{}).filter(([n,c])=>c>=(S.need||8)).map(([n])=>n);
 const pmen=(k,w=64,nd)=>{nd=nd||(role==='host'?S.need:(host()||{}).need)||8;return `<span class="pm" style="width:${w}px">${menorah(Math.round(8*Math.min(nd,k|0)/nd),false)}</span>`};
@@ -642,18 +642,24 @@ function startGame(){
   let pool=Q.map((q,i)=>i).filter(i=>i>=BASEN||S.cat==='m'||Q[i][0]===S.cat);
   if(S.vid!=='1')pool=pool.filter(i=>!Q[i][4]);
   const lv=+S.level||0,K={};pool.forEach(i=>K[i]=(lv?Math.abs(diff(i)-lv):0)+Math.random()*.9);const by=(x,y)=>K[x]-K[y];
-  const cust=pool.filter(i=>i>=BASEN),rest=pool.filter(i=>!Q[i][4]).sort(by),G={};
-  pool.filter(i=>vkey(i)).forEach(i=>(G[vkey(i)]=G[vkey(i)]||[]).push(i));
+  const cust=pool.filter(i=>i>=BASEN&&!vkey(i)),rest=pool.filter(i=>!Q[i][4]).sort(by),G={},CG={};
+  pool.filter(i=>i>=BASEN&&vkey(i)).forEach(i=>(CG[vkey(i)]=CG[vkey(i)]||[]).push(i));
+  pool.filter(i=>i<BASEN&&vkey(i)).forEach(i=>(G[vkey(i)]=G[vkey(i)]||[]).push(i));
   const gb=shuffle(Object.keys(G).filter(k=>k.startsWith('b_'))),go=shuffle(Object.keys(G).filter(k=>!k.startsWith('b_'))),ord=[];while(gb.length||go.length){if(go.length)ord.push(go.shift());if(gb.length)ord.push(gb.shift())}
   const blocks=ord.map(k=>G[k].sort((x,y)=>diff(x)-diff(y)));
   let units;
-  if(S.count==='all')units=cust.map(i=>[i]).concat(blocks,rest.map(i=>[i]));
-  else{units=cust.slice(0,S.count).map(i=>[i]);let left=S.count-units.length;const nb=Math.max(1,Math.round(S.count/8));
+  const cblocks=Object.values(CG);
+  if(S.count==='all')units=cust.map(i=>[i]).concat(cblocks,blocks,rest.map(i=>[i]));
+  else{units=cust.slice(0,S.count).map(i=>[i]).concat(cblocks);let left=S.count-units.flat().length;const nb=Math.max(1,Math.round(S.count/8));
     for(const b of blocks.slice(0,nb)){if(b.length<=left){units.push(b);left-=b.length}}
     units=units.concat(rest.slice(0,Math.max(0,left)).map(i=>[i]))}
   S.list=shuffle(units).flat();
   const N=S.list.length;S.betSet=new Set();S.luckySet=new Set();
-  if(N>=4){S.betSet.add(N-1);const mid=shuffle([...Array(N).keys()].slice(1,N-1));if(N>=6)S.betSet.add(mid.pop());mid.slice(0,N>=8?3:Math.floor(N/3)).forEach(i=>S.luckySet.add(i))}
+  const hs=x=>!vkey(S.list[x])&&!isOrd(S.list[x])&&diff(S.list[x])===3;
+  if(N>=4){if(!hs(N-1)){const c=S.list.map((q,x)=>x).filter(hs);if(c.length){const j=c[Math.floor(Math.random()*c.length)];S.list.push(S.list.splice(j,1)[0])}}
+    S.betSet.add(N-1);let mid=shuffle([...Array(N).keys()].slice(1,N-1));
+    if(N>=6){const hm=mid.filter(hs);const k=hm.length?hm[0]:mid[mid.length-1];S.betSet.add(k);mid=mid.filter(x=>x!==k)}
+    mid.slice(0,N>=8?3:Math.floor(N/3)).forEach(x=>S.luckySet.add(x))}
   S.streak={};S.cand={};S.need=Math.max(1,Math.min(8,Math.floor(S.list.length/5)));
   const ns=Math.max(1,Math.round(S.list.length/5));S.stars=new Set(S.list.slice().sort((x,y)=>diff(y)-diff(x)+(Math.random()-.5)*.5).slice(0,ns));
   S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.tscores=Array(nT()).fill(0);S.tgain=[];S.tused=[];S.lastTest=undefined;S.tst=null;S.gid=Math.random().toString(36).slice(2,8);askQ();
@@ -666,8 +672,9 @@ function nextPre(){const p=S.pre.shift();
   if(p==='vintro'){S.ph='vintro';render();pushHost();return}
   if(p==='bet'){S.ph='bet';render();pushHost();clearTimeout(S.betT);S.betT=setTimeout(()=>{if(S.ph==='bet')nextPre()},45000);return}
   clearTimeout(S.betT);clearTimeout(S.spT);
-  const qq=Q[S.list[S.i]],bq=blk();if(qq&&qq[4]&&(!bq||bq.first)){S.ph='vid';S.ord=shuffle([0,1,2,3]);render();playClip(qq[4]);pushHost();return}runQ()}
-function runQ(){stopClip();S.ph='q';{const b=blk();if(!Q[S.list[S.i]][4]||(b&&!b.first))S.ord=shuffle([0,1,2,3])}S.ans={};S.gain={};if(S.luckyRes==null&&S.lt!=null)S.luckyRes=S.lt;S.start=Date.now();
+  const qq=Q[S.list[S.i]],bq=blk();if(qq&&qq[4]&&(!bq||bq.first)){S.ph='vid';S.ord=shuffle([0,1,2,3]);render();playClip(qq[4]);pushHost();return}readQ()}
+function readQ(){stopClip();S.ph='qread';S.ord=shuffle([0,1,2,3]);render();pushHost()}
+function runQ(){stopClip();S.ph='q';S.ans={};S.gain={};if(S.luckyRes==null&&S.lt!=null)S.luckyRes=S.lt;S.start=Date.now();
   startTimer();render();pushHost();
 }
 function startTimer(){
@@ -710,7 +717,7 @@ function toLobby(){clearInterval(S.tick);stopClip();S.ph='lobby';render();pushHo
 
 function hostView(){
   const pl=[...players().keys()];
-  const prog=S.list.length?Math.round(8*(S.i+(S.ph==='q'||S.ph==='vid'?0:1))/S.list.length):0;
+  const prog=S.list.length?Math.round(8*(S.i+(S.ph==='q'||S.ph==='vid'||S.ph==='qread'||S.ph==='vintro'?0:1))/S.list.length):0;
   const top=`<div class="top"><div style="width:min(150px,22vw)">${menorah(S.ph==='lobby'||S.ph==='end'?8:prog,true)}</div>
     <div class="sp"><h2 style="font-size:clamp(24px,2.6vw,40px)">שאלה גדולה הייתה פה</h2><div class="mute">${S.ph==='lobby'?'חידון חנוכה':S.ph==='end'?'סוף החידון':`שאלה ${S.i+1} מתוך ${S.list.length}`}</div></div>
     <div class="row"><button class="btn ghost" id="music" aria-pressed="${musicOn}">${musicOn?'♪ מוזיקה פועלת':'♪ מוזיקה כבויה'}</button><button class="btn ghost" id="mute" aria-pressed="${muted}">${muted?'צליל כבוי':'צליל פועל'}</button><button class="btn ghost" id="fs">מסך מלא</button></div></div>`;
@@ -753,6 +760,11 @@ function hostView(){
       <div class="stage" id="stage"></div><div class="cbarw"><i id="cbar"></i></div><p class="cap" id="cap"></p>`}
   if(S.ph==='vid')return top+`<div class="row"><span class="chip">שאלת סרטון</span><span class="mute">צפו בסרטון, והשאלה תופיע אחריו</span><span class="sp"></span><button class="btn ghost" id="replay">הפעלה מחדש</button><button class="btn" id="toq">לשאלה</button></div>
       <div class="stage" id="stage"></div><div class="cbarw"><i id="cbar"></i></div><p class="cap" id="cap"></p>`;
+  if(S.ph==='qread'){const qq=Q[curQ()],b=blk();
+    return top+`<div class="row"><span class="chip">${qq[0]==='h'?'הלכה ומנהג':qq[0]==='s'?'היסטוריה':qq[0]==='c'?'הסרטון שלכם':qq[0]==='z'?'השלם את מאמר חז"ל':'חידה'}</span>${b&&b.n>1?`<span class="chip star">שאלה ${b.pos} מתוך ${b.n} על הסרטון</span>`:''}${isStar()?'<span class="chip star">★ שאלת כוכבית · ניקוד כפול</span>':''}${S.luckyRes!=null?`<span class="chip star">סביבון המזל: ${LUCKTXT[S.luckyRes]}</span>`:''}${S.betSet&&S.betSet.has(S.i)?'<span class="chip star">שאלת הימור</span>':''}<span class="chip">${DLAB[diff(curQ())]} · ×${qMult()}</span></div>
+      <div style="flex:1;display:grid;place-items:center;text-align:center;gap:clamp(16px,3vh,32px)"><h1 class="disp qtext" style="font-size:clamp(34px,4.6vw,72px);max-width:22ch">${esc(qq[1])}</h1>
+      <p class="mute" style="font-size:clamp(18px,1.8vw,24px);margin:0">קראו את השאלה וחשבו… התשובות יופיעו בלחיצה</p>
+      <button class="btn" id="showans" style="font-size:26px;padding:16px 46px">הצגת התשובות</button></div>`}
   if(S.ph==='q'||S.ph==='rev'||inTest()){
     const cor=S.ord.indexOf(0),rev=S.ph==='rev'||S.ph==='trev';
     const cnt=[0,0,0,0];Object.values(S.ans).forEach(a=>{if(typeof a.c==='number')cnt[a.c]++});const oq=isOrd(curQ());
@@ -836,6 +848,7 @@ function playerView(){
   if(h.ph==='vid')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">צפו בסרטון על המסך הגדול</p><p class="mute">${h.bk&&h.bk.n>1?`אחרי הסרטון יגיעו ${h.bk.n} שאלות עליו.`:'השאלה תופיע כאן מיד אחרי הסרטון.'}</p></div></div>`;
   if(h.ph==='test'&&!(h.tw||[]).includes(P.name))return `<div class="ph">${me}<div class="center"><p class="big disp">שאלת מבחן ל${esc(h.tname||'')}</p><p class="mute">צפו במסך הגדול. אם התשובה שגויה, יירדו ${h.tpen|0} נקודות.</p></div></div>`;
   if(h.ph==='trev')return `<div class="ph">${me}<div class="center"><div class="res ${h.tres&&h.tres.pass?'ok':'no'}"><div class="big disp">${h.tres&&h.tres.pass?'עמדו במבחן!':`ירדו ${h.tpen|0} נקודות`}</div><div>שאלת המבחן של ${esc(h.tname||'')}</div></div><p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
+  if(h.ph==='qread'){const qr=Q[h.qid];return `<div class="ph">${me}<div class="center"><span class="mute">שאלה ${h.i+1} מתוך ${h.n}${h.star?' · ★ כוכבית':''}</span><p class="big disp" style="margin:0">${qr?esc(qr[1]):'קראו את השאלה במסך'}</p><p class="mute">קראו וחשבו. התשובות יופיעו כאן בעוד רגע.</p></div></div>`}
   if(h.ph==='q'||h.ph==='test'){
     if(P.my&&P.my.qid===h.qid&&P.my.g===h.g)return `<div class="ph">${me}<div class="center">${Array.isArray(P.my.c)?`<p class="big disp">${P.my.c.map(x=>LET[x]).join(' ← ')}</p>`:`<div class="tile c${P.my.c}" style="width:140px;height:140px;justify-content:center;border-radius:50%"><span class="L">${LET[P.my.c]}</span></div>`}<p class="big disp">ננעל!</p><p class="mute">מחכים לשאר המשתתפים…</p>${hintBox}</div></div>`;
     return `<div class="ph">${me}<div class="row">${h.ph==='test'?`<b style="color:var(--gold)">שאלת מבחן! טעות תוריד ${h.tpen|0} נק'</b>`:`<span class="mute">שאלה ${h.i+1} מתוך ${h.n} · ${DLAB[h.d]||''}${h.star?' · ★ כוכבית':''}</span>`}<span class="sp"></span><span class="chip">נותרו <b id="ptime">${Math.max(0,Math.ceil((P.deadline-Date.now())/1000))}</b> שניות</span></div>
@@ -896,7 +909,8 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(id==='asPlayer'){role='player';render();return}
   if(id==='go'){startGame();return}
   if(id==='rev'){S.ph==='test'?revealTest():reveal();return}
-  if(id==='toq'){runQ();return}
+  if(id==='toq'){readQ();return}
+  if(id==='showans'){if(S.ph==='qread')runQ();return}
   if(id==='tovid'){if(S.ph==='vintro')nextPre();return}
   if(id==='replay'){const qq=Q[S.list[S.i]];if(qq&&qq[4])playClip(qq[4]);return}
   if(id==='next'){nextStep();return}
@@ -926,7 +940,7 @@ app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='jf')retur
     if(taken.has(P.name)){let k=2;while(taken.has(n+' '+k))k++;P.name=n+' '+k;room.presence({name:P.name});render()}},2500);
 });
 document.addEventListener('keydown',e=>{if(role!=='host'||e.target.tagName==='INPUT')return;
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='vid')runQ();else if(S.ph==='vintro')nextPre();else if(S.ph==='q')reveal();else if(S.ph==='test')revealTest();else if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}else if(S.ph==='bet')nextPre();else if(['rev','board','trev'].includes(S.ph))nextStep()}});
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='vid')readQ();else if(S.ph==='qread')runQ();else if(S.ph==='vintro')nextPre();else if(S.ph==='q')reveal();else if(S.ph==='test')revealTest();else if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}else if(S.ph==='bet')nextPre();else if(['rev','board','trev'].includes(S.ph))nextStep()}});
 if(URLCODE){role='player'}
 render();
 }
