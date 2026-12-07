@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שאלה גדולה הייתה פה</title>
+<meta name="claude:search" content="חידון טריוויה לחנוכה למסיבה משפחתית: מסך ראשי מציג שאלה עם ארבע תשובות וטיימר, וכל משתתף בוחר תשובה מהטלפון שלו. שאלות בהלכות חנוכה ובהיסטוריה של המכבים, ניקוד לפי מהירות, לוח תוצאות ופודיום. משחק חידון קבוצתי בעברית בסגנון חידון רב-משתתפים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: חגיגי, משפחתי, קריא מרחוק במקרן
+   IDEA: סביבון וחנוכייה בלילה: התשובות מסומנות באותיות נ ג ה פ
+   PICTURE: חנוכייה מצוירת שנדלקת נר אחר נר לפי ההתקדמות בחידון
+   COLOUR and TYPE: כחול לילה מלא, לבן, להבה כתומה; Suez One לכותרות, Rubik לטקסט
+   LAYOUT: מסך מנחה במלוא הרוחב, טלפון בעמודה אחת עם ארבעה כפתורים גדולים */
+:root{color-scheme:dark;--bg:#13277a;--bg2:#0d1b57;--ink:#f6f4ee;--mute:#b9c3ee;--fl:#ff8a1f;--gold:#ffd166;
+--t0:#0fa3a0;--t1:#f2711c;--t2:#d63a6e;--t3:#e8b10e;--ok:#2fbf71;--no:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#1d3aa6 0%,var(--bg) 45%,var(--bg2) 100%) fixed;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Suez One",Rubik,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid #3a55c4;background:#0d1b57;color:var(--ink);width:100%}
+.wrap{max-width:1400px;margin:0 auto;padding:clamp(14px,2.4vw,36px) max(4vw,14px);min-height:100%;display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
+.btn{background:var(--fl);color:#1b0d00;font-weight:800;padding:12px 26px;font-size:19px;box-shadow:0 5px 0 #b65508}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b65508}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid #4a64d0;box-shadow:none;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.card{background:rgba(8,18,64,.55);border:1px solid #2f4bb8;border-radius:20px;padding:clamp(14px,2vw,24px)}
+/* menorah */
+.men{display:block;width:100%;height:auto}
+.men .fl{transform-origin:center bottom;animation:fk 1.6s ease-in-out infinite alternate}
+@keyframes fk{from{transform:scale(1,1)}to{transform:scale(.88,1.08)}}
+@media(prefers-reduced-motion:reduce){.men .fl{animation:none}*{transition:none!important}}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;flex:1}
+.hero h1{font-size:clamp(40px,6.2vw,84px)}
+.hero p{font-size:clamp(17px,1.6vw,21px);max-width:34em}
+.choose{display:grid;gap:14px;margin-top:22px;max-width:520px}
+.choose button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:16px 20px;gap:2px}
+.choose b{font-size:22px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .pic{order:-1;max-width:420px;margin:0 auto;width:100%}}
+/* host */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0d1b57;border:1px solid #3a55c4;border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.players{display:flex;flex-wrap:wrap;gap:10px}
+.players .chip{font-size:clamp(16px,1.6vw,22px);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.seg{display:inline-flex;background:#0d1b57;border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:6px 14px;background:transparent;border-radius:10px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.settings{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:center}
+@media(max-width:600px){.settings{grid-template-columns:1fr}}
+.qtext{font-size:clamp(28px,3.9vw,58px);text-align:center;padding:clamp(8px,2vh,24px) 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);flex:1}
+.tile{display:flex;align-items:center;gap:clamp(10px,1.4vw,20px);border-radius:20px;padding:clamp(12px,2vh,26px) clamp(14px,1.8vw,28px);font-size:clamp(20px,2.3vw,36px);font-weight:700;line-height:1.2;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22);transition:opacity .3s,transform .3s;text-align:start;min-height:clamp(80px,14vh,170px)}
+.tile .L{flex:none;width:clamp(46px,4.6vw,72px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-family:"Suez One";font-size:clamp(26px,2.8vw,44px)}
+.tile .cnt{margin-inline-start:auto;font-size:.8em;opacity:.9}
+.c0{background:var(--t0)}.c1{background:var(--t1)}.c2{background:var(--t2)}.c3{background:var(--t3);color:#2a1d00}
+.tile.dim{opacity:.28}.tile.win{transform:scale(1.02);outline:5px solid #fff}
+@media(max-width:700px){.tiles{grid-template-columns:1fr}}
+.timer{position:relative;width:clamp(70px,8vw,120px);aspect-ratio:1;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-family:"Suez One";font-size:clamp(28px,3.4vw,52px)}
+.expl{font-size:clamp(17px,1.7vw,24px);border-inline-start:6px solid var(--gold)}
+.board{display:grid;gap:10px;max-width:1000px;width:100%;margin:0 auto}
+.brow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:clamp(18px,2vw,28px);font-weight:700}
+.bar{height:clamp(38px,5vh,56px);border-radius:12px;background:linear-gradient(90deg,var(--fl),var(--gold));display:flex;align-items:center;padding:0 14px;color:#1b0d00;white-space:nowrap;overflow:hidden;transition:width .8s}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:900px;margin:0 auto;width:100%}
+.pod div{border-radius:18px 18px 0 0;text-align:center;padding:14px 8px;font-weight:800;font-size:clamp(18px,2.2vw,30px);overflow-wrap:anywhere}
+.pod .p1{background:var(--gold);color:#2a1d00;height:clamp(180px,30vh,320px)}.pod .p2{background:#d9e1ff;color:#13277a;height:clamp(140px,22vh,240px)}.pod .p3{background:var(--fl);color:#1b0d00;height:clamp(110px,16vh,180px)}
+.pod small{display:block;font-weight:500;font-size:.7em}
+/* phone */
+.ph{max-width:560px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column;gap:14px}
+.ph .tiles{grid-template-columns:1fr 1fr}
+.ph .tile{flex-direction:column;justify-content:center;text-align:center;font-size:17px;min-height:22vh;padding:10px}
+.ph .tile .L{width:56px;font-size:32px}
+.big{font-size:clamp(26px,7vw,40px)}
+.center{text-align:center;display:grid;place-items:center;gap:12px;flex:1;align-content:center}
+.res{border-radius:24px;padding:26px;font-weight:800}
+.res.ok{background:var(--ok)}.res.no{background:var(--no)}
+.join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:center;margin:14px 0}
+.qr{width:clamp(150px,17vw,240px);background:#fff;border-radius:16px;padding:6px}.qr svg{display:block;width:100%;height:auto}
+.code{font-family:"Suez One";font-size:clamp(48px,7vw,104px);letter-spacing:.12em;line-height:1;color:var(--gold);direction:ltr;text-align:right}
+@media(max-width:600px){.join{grid-template-columns:1fr}}
+.foot{font-size:13px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><p>טוען…</p></div>
+<script src="mqtt.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const Q=[
+// h = הלכה ומנהג, s = היסטוריה. התשובה הנכונה תמיד ראשונה במערך, והמשחק מערבב את הסדר.
+['h',`כמה נרות מדליקים בליל החמישי של חנוכה, בלי השמש?`,[`5`,`4`,`6`,`8`],`לפי בית הלל, שכמותם נפסקה ההלכה, "מוסיף והולך": בלילה הראשון נר אחד ובכל לילה מוסיפים עוד אחד (שבת כא ע"ב).`],
+['h',`לפי בית שמאי, כמה נרות מדליקים בלילה הראשון?`,[`שמונה`,`אחד`,`שניים`,`ארבעה`],`בית שמאי: "יום ראשון מדליק שמונה, מכאן ואילך פוחת והולך", כנגד פרי החג של סוכות. ההלכה כבית הלל (שבת כא ע"ב).`],
+['h',`מהו עיקר מצוות נר חנוכה לפי הגמרא?`,[`נר אחד לכל בית בכל לילה`,`נר אחד לכל אדם בכל לילה`,`שמונה נרות לכל בית`,`נר אחד לכל אדם לכל החג`],`"מצוות חנוכה נר איש וביתו". הוספת הנרות היא "מהדרין" ו"מהדרין מן המהדרין" (שבת כא ע"ב).`],
+['h',`לפי הרמ"א, מה מנהג האשכנזים בהדלקה?`,[`כל אחד מבני הבית מדליק`,`רק בעל הבית מדליק`,`רק הבנים הגדולים מדליקים`,`כל המשפחה מדליקה נר אחד יחד`],`הרמ"א כותב שכל אחד מבני הבית מדליק, "וכן המנהג". לפי השולחן ערוך די בהדלקת אחד בשביל כל הבית, וכך נוהגים הספרדים (או"ח תרעא, ב).`],
+['h',`באיזה צד של הפתח מניחים את החנוכייה לכתחילה?`,[`בשמאל, מול המזוזה`,`בימין, ליד המזוזה`,`מעל המשקוף`,`באמצע הפתח`],`"מצווה להניחה בטפח הסמוך לפתח משמאל, כדי שתהא מזוזה מימין ונר חנוכה משמאל" (שבת כב ע"א).`],
+['h',`מעל איזה גובה נר חנוכה פסול?`,[`עשרים אמה`,`עשרה טפחים`,`שלושה טפחים`,`עשר אמות`],`"נר חנוכה שהניחה למעלה מעשרים אמה פסולה", כי העין לא שולטת שם. לכתחילה מניחים למטה מעשרה טפחים (שבת כב ע"א).`],
+['h',`כמה זמן לפחות צריכים נרות החנוכה לדלוק?`,[`חצי שעה`,`רבע שעה`,`שעה שלמה`,`עד חצות`],`צריך לתת בנרות שמן שידלקו לפחות חצי שעה (שו"ע תרעב, ב). בערב שבת, שמדליקים מוקדם, נותנים יותר שמן כדי שידלקו עד חצי שעה אחרי צאת הכוכבים.`],
+['h',`מהלילה השני ואילך, באיזה נר מתחילים להדליק?`,[`בנר שנוסף באותו לילה`,`בנר הימני ביותר`,`בנר הקרוב ביותר לפתח`,`בנר האמצעי`],`מוסיפים נרות מימין לשמאל, ומתחילים להדליק בנר שנוסף, שהוא השמאלי (שו"ע תרעו, ה).`],
+['h',`כמה ברכות מברכים בלילה הראשון לפני ההדלקה?`,[`שלוש`,`שתיים`,`אחת`,`ארבע`],`"להדליק נר חנוכה", "שעשה ניסים" ו"שהחיינו". משאר הלילות מברכים רק את שתי הראשונות (שבת כג ע"א; שו"ע תרעו, א).`],
+['h',`למה מדליקים "שמש" ליד נרות החנוכה?`,[`כי אסור להשתמש לאור נרות החנוכה`,`כנגד הכהן הגדול`,`כי נר אחד כבה בנס`,`כדי שיהיו תשעה נרות כמו במקדש`],`"הנרות הללו קודש הם ואין לנו רשות להשתמש בהם". אם ישתמשו באור, ישתמשו לאור השמש (שבת כא ע"ב; שו"ע תרעג, א).`],
+['h',`בערב שבת, מה מדליקים קודם?`,[`נרות חנוכה, ואחריהם נרות שבת`,`נרות שבת, ואחריהם נרות חנוכה`,`את שניהם באותו רגע`,`נרות חנוכה מדליקים רק במוצאי שבת`],`מדליקים נרות חנוכה לפני נרות שבת, כי בהדלקת נרות שבת מקבלים את השבת (שו"ע תרעט, א).`],
+['h',`באילו תפילות מוסיפים "על הניסים"?`,[`בעמידה ובברכת המזון`,`בקריאת שמע ובברכת המזון`,`רק בתפילת מוסף`,`בהלל ובקידוש`],`"על הניסים" נאמר בברכת "מודים" שבעמידה ובברכת "נודה לך" שבברכת המזון (שבת כד ע"א; שו"ע תרפב, א).`],
+['h',`כמה ימים אומרים הלל שלם בחנוכה?`,[`כל שמונת הימים`,`רק ביום הראשון`,`יומיים`,`שבעה ימים`],`בחנוכה גומרים את ההלל בכל שמונת הימים (ערכין י ע"א; שו"ע תרפג). בפסח, לעומת זאת, אומרים הלל שלם בארץ רק ביום הראשון.`],
+['h',`מה קוראים בתורה בחנוכה?`,[`קורבנות הנשיאים, פרשת נשא`,`מלחמת עמלק, פרשת בשלח`,`הדלקת הנרות, פרשת אמור`,`בניית המשכן, פרשת תרומה`],`קוראים בפרשת הנשיאים (במדבר ז), שהקריבו קורבנות בחנוכת המזבח במשכן (מגילה ל ע"ב).`],
+['h',`למה גם נשים חייבות בנר חנוכה?`,[`כי אף הן היו באותו הנס`,`כי זו מצווה מדרבנן`,`כי הן מדליקות נרות שבת`,`כי הנר דולק בתוך הבית`],`"אמר רבי יהושע בן לוי: נשים חייבות בנר חנוכה, שאף הן היו באותו הנס" (שבת כג ע"א).`],
+['h',`מה אסור בימי חנוכה מעיקר הדין?`,[`תענית והספד`,`עשיית מלאכה`,`אכילת בשר`,`תספורת`],`ימי חנוכה הם ימי הלל והודאה, ולכן אסורים בהספד ובתענית אבל מותרים במלאכה (שו"ע תרע, א). נשים נוהגות שלא לעשות מלאכה בזמן שהנרות דולקים.`],
+['h',`הנר כבה מעצמו לפני שדלק חצי שעה. האם חייבים להדליקו שוב?`,[`לא, "כבתה אין זקוק לה"`,`כן, ומברכים שוב`,`כן, ומדליקים את כל הנרות מחדש`,`רק אם זה הלילה הראשון`],`המצווה היא ההדלקה, ולכן "כבתה אין זקוק לה" (שבת כא ע"ב; שו"ע תרעג, ב). יש שנוהגים להדליק שוב בלי ברכה.`],
+['h',`לפי הגמרא, עד מתי זמן ההדלקה?`,[`עד שתכלה רגל מן השוק`,`עד חצות הלילה`,`עד עלות השחר`,`עד צאת הכוכבים`],`"מצוותה משתשקע החמה עד שתכלה רגל מן השוק" (שבת כא ע"ב). מי שלא הדליק בזמן, מדליק כל הלילה (שו"ע תרעב, ב), ולפי המשנה ברורה בברכה רק כשבני הבית ערים.`],
+['h',`איזה שמן הוא המובחר להדלקה?`,[`שמן זית`,`שמן שומשום`,`שמן אגוזים`,`כל השמנים שווים`],`כל השמנים כשרים, אבל מצווה מן המובחר בשמן זית, שבו נעשה הנס (רמ"א תרעג, א).`],
+['h',`לעני יש כסף רק לנר חנוכה או ליין לקידוש של שבת. מה יקנה?`,[`נר חנוכה, משום פרסומי ניסא`,`יין לקידוש, כי שבת קודמת`,`חצי מכל אחד`,`יין, כי קידוש מדאורייתא`],`"נר חנוכה וקידוש היום, נר חנוכה עדיף משום פרסומי ניסא". אבל נר ביתו (נר שבת) קודם לנר חנוכה, משום שלום בית (שבת כג ע"ב).`],
+['h',`מה עושים בשעת סכנה, לפי הגמרא?`,[`מניחים את החנוכייה על השולחן בבית`,`לא מדליקים כלל`,`מדליקים רק נר אחד`,`מדליקים כשכולם ישנים`],`"ובשעת הסכנה מניחה על שולחנו ודיו" (שבת כא ע"ב).`],
+['h',`איזה מאכל נוהגים לאכול בחנוכה זכר למעשה יהודית?`,[`מאכלי חלב`,`דגים`,`תפוח בדבש`,`מצה`],`הרמ"א מביא מנהג לאכול מאכלי חלב, כי הנס נעשה על ידי חלב שהאכילה יהודית את האויב (רמ"א תרע, ב).`],
+['h',`באיזה חודש מסתיימת חנוכה?`,[`טבת`,`כסלו`,`שבט`,`חשוון`],`חנוכה מתחילה בכ"ה בכסלו ומסתיימת בב' או בג' בטבת, לפי אורך חודש כסלו באותה שנה.`],
+['h',`על הסביבון בארץ כתוב נ ג ה פ. איזו אות באה במקום פ בחוץ לארץ?`,[`ש`,`ת`,`ח`,`ב`],`בארץ: "נס גדול היה פה". בחוץ לארץ: "נס גדול היה שם".`],
+['s',`מי היה המלך שגזר את הגזירות על היהודים?`,[`אנטיוכוס הרביעי אפיפנס`,`אלכסנדר מוקדון`,`תלמי השני`,`הורדוס`],`אנטיוכוס הרביעי, שכינה את עצמו "אפיפנס" (האל הנגלה), גזר את הגזירות בשנת 167 לפנה"ס (ספר מקבים א, פרק א).`],
+['s',`באיזה מקום פרץ מרד החשמונאים?`,[`מודיעין`,`בית לחם`,`חברון`,`יבנה`],`מתתיהו הכהן ובניו גרו במודיעין, ושם התחיל המרד (מקבים א, פרק ב).`],
+['s',`מה עשה מתתיהו כשפקיד המלך בא למודיעין?`,[`הרג את היהודי שבא להקריב לאלילים ואת הפקיד`,`הקריב קורבן כדי להטעות אותו`,`ברח בלי להילחם`,`כתב מכתב למלך`],`מתתיהו סירב להקריב, הרג את היהודי שניגש להקריב ואת שליח המלך, וקרא "כל המקנא לתורה יבוא אחריי" (מקבים א, פרק ב).`],
+['s',`כמה בנים היו למתתיהו?`,[`חמישה`,`שלושה`,`שבעה`,`שנים עשר`],`יוחנן, שמעון, יהודה, אלעזר ויונתן (מקבים א, פרק ב).`],
+['s',`איזה מבני מתתיהו נהרג כשפיל מלחמה נפל עליו?`,[`אלעזר`,`יונתן`,`שמעון`,`יוחנן`],`בקרב בית זכריה דקר אלעזר פיל שחשב שהמלך רוכב עליו, והפיל נפל עליו (מקבים א, פרק ו).`],
+['s',`באיזה קרב נפל יהודה המכבי?`,[`אלעשה`,`אמאוס`,`בית חורון`,`בית צור`],`יהודה נפל בקרב אלעשה בשנת 160 לפנה"ס, מול צבאו של בכחידס (מקבים א, פרק ט).`],
+['s',`מי הנהיג את המרד אחרי מות יהודה?`,[`יונתן`,`שמעון`,`אלעזר`,`מתתיהו`],`אחרי יהודה הנהיג יונתן אחיו, ואחריו שמעון (מקבים א, פרק ט).`],
+['s',`באיזו שנה טוהר המקדש ונחנך המזבח מחדש?`,[`164 לפנה"ס`,`70 לספירה`,`586 לפנה"ס`,`332 לפנה"ס`],`בכ"ה בכסלו 164 לפנה"ס, שלוש שנים אחרי שהוקרב במקדש קורבן לאלילים (מקבים א, פרק ד). 586 לפנה"ס הוא חורבן הבית הראשון, 70 לספירה חורבן השני, ו־332 לפנה"ס כיבוש אלכסנדר.`],
+['s',`לאיזה אל הקדיש אנטיוכוס את בית המקדש?`,[`זאוס האולימפי`,`אפולו`,`פוסידון`,`הבעל`],`לפי ספר מקבים ב (פרק ו), המקדש בירושלים נקרא על שם זאוס האולימפי.`],
+['s',`לפי הגמרא, מה היה מיוחד בפך השמן שנמצא?`,[`היה חתום בחותמו של כהן גדול`,`היה עשוי מזהב טהור`,`היה מוסתר מתחת למזבח`,`היה בו שמן לשמונה ימים`],`"לא מצאו אלא פך אחד של שמן שהיה מונח בחותמו של כהן גדול, ולא היה בו אלא להדליק יום אחד" (שבת כא ע"ב).`],
+['s',`באיזו מסכת בתלמוד מופיע הסיפור "מאי חנוכה"?`,[`שבת`,`ברכות`,`פסחים`,`מגילה`],`במסכת שבת, דף כא ע"ב. אין מסכת מיוחדת לחנוכה במשנה ובתלמוד.`],
+['s',`היכן נמצאים ספרי המקבים?`,[`בספרים החיצוניים`,`בכתובים, אחרי דניאל`,`במשנה`,`בתלמוד הירושלמי`],`ספרי המקבים לא נכללו בתנ"ך, ונשתמרו בעיקר ביוונית. הם נמנים בין הספרים החיצוניים.`],
+['s',`באיזו שפה נכתבה מגילת אנטיוכוס?`,[`ארמית`,`יוונית`,`לטינית`,`ערבית`],`מגילת אנטיוכוס נכתבה בארמית, מאות שנים אחרי המאורעות, וכמה קהילות נהגו לקרוא בה בחנוכה.`],
+['s',`תחת איזו ממלכה הייתה ארץ ישראל בזמן הגזירות?`,[`הממלכה הסלווקית`,`הממלכה התלמית`,`האימפריה הפרסית`,`האימפריה הרומית`],`בסביבות 200 לפנה"ס עברה ארץ ישראל משלטון התלמיים (מצרים) לשלטון הסלווקים (סוריה).`],
+['s',`עם איזו מעצמה כרת יהודה המכבי ברית?`,[`רומא`,`פרס`,`מצרים`,`קרתגו`],`יהודה שלח שליחים לרומא וכרת עמה ברית (מקבים א, פרק ח).`],
+['s',`לפי אחד ההסברים, מה פירוש השם "חנוכה"?`,[`"חנו כ"ה": נחו מהמלחמה בכ"ה בכסלו`,`"חן וכה"`,`על שם חנוך`,`על שם חנוכת ביתו של מתתיהו`],`השם מתייחס לחנוכת המזבח, ויש מפרשים "חנו כ"ה": שחנו מאויביהם בכ"ה בכסלו (טור או"ח תרע).`],
+['s',`לפי ספר מקבים א, כמה ימים חגגו את חנוכת המזבח?`,[`שמונה`,`שבעה`,`יום אחד`,`שלושים`],`"ויעשו את חנוכת המזבח שמונת ימים" (מקבים א, פרק ד). ספר מקבים ב משווה את החג לחג הסוכות.`],
+['s',`לפי "על הניסים", מי היה אביו של מתתיהו?`,[`יוחנן`,`שמעון`,`אהרן`,`אלעזר`],`"בימי מתתיהו בן יוחנן כהן גדול חשמונאי ובניו".`],
+['s',`מי שם קץ לשלטון בית חשמונאי?`,[`הורדוס, בעזרת רומא`,`אנטיוכוס החמישי`,`נבוכדנצר`,`אלכסנדר ינאי`],`בשנת 37 לפנה"ס כבש הורדוס את ירושלים בעזרת רומא, והמלך החשמונאי האחרון, מתתיהו אנטיגונוס, הוצא להורג.`],
+['s',`בימי מי מבני מתתיהו "הוסר עול הגויים מישראל"?`,[`שמעון`,`יהודה`,`יוחנן`,`אלעזר`],`בשנת 142 לפנה"ס, בימי שמעון, הושגה עצמאות, ובשנת 140 העם מינה אותו לכהן גדול ולנשיא (מקבים א, פרקים יג-יד).`],
+['s',`מי היו "המתייוונים"?`,[`יהודים שאימצו את התרבות היוונית`,`חיילים יוונים שהתגיירו`,`כוהנים שלחמו עם המכבים`,`סוחרים מאתונה`],`חלק מהיהודים, בעיקר מהעשירים ומהכהונה, אימצו את התרבות ההלניסטית ואף הקימו גימנסיון בירושלים (מקבים א, פרק א; מקבים ב, פרק ד).`],
+['s',`את מי הרגה יהודית לפי הסיפור?`,[`הולופרנס`,`ניקנור`,`ליסיאס`,`גורגיאס`],`ספר יהודית מספר שהרגה את הולופרנס, שר צבאו של נבוכדנצר. במסורת מימי הביניים הסיפור נקשר לחנוכה, אף שאינו מתקופת החשמונאים.`],
+['s',`איזה יום נקבע לחג אחרי ניצחון יהודה על ניקנור?`,[`י"ג באדר, "יום ניקנור"`,`כ"ח באייר`,`ל"ג בעומר`,`ט"ו בשבט`],`אחרי הניצחון על ניקנור קבעו את י"ג באדר ליום שמחה (מקבים א, פרק ז; מגילת תענית).`],
+['s',`באיזה קרב הפתיע יהודה את מחנה הצבא של גורגיאס?`,[`אמאוס`,`אלעשה`,`בית זכריה`,`מצדה`],`בקרב אמאוס תקף יהודה את מחנה הסלווקים בזמן שגורגיאס חיפש אותו בהרים (מקבים א, פרק ד).`]
+];
+const LET=['נ','ג','ה','פ'];
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('hq-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hq-'+k,JSON.stringify(v))}catch(e){}}};
+const cleanName=s=>String(s||'').replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩]/g,'').trim().slice(0,18);
+
+function joinUrl(){return location.origin+location.pathname+'?g='+GAME}
+function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:6,margin:3,scalable:true})}catch(e){return ''}}
+function menorah(lit,anim){
+  const xs=[30,70,110,150,250,290,330,370];let c='';
+  const cand=(x,y,h,on)=>`<rect x="${x-7}" y="${y}" width="14" height="${h}" rx="3" fill="${on?'#f6f4ee':'#6f83d8'}"/>`+(on?`<g class="${anim?'fl':''}" style="transform-box:fill-box"><path d="M${x} ${y-30}c9 11 10 18 0 25c-10-7-9-14 0-25z" fill="#ff8a1f"/><path d="M${x} ${y-19}c4 6 5 9 0 13c-5-4-4-7 0-13z" fill="#ffd166"/></g>`:'');
+  xs.forEach((x,i)=>{const on=i>=8-lit;c+=`<path d="M${x} 150 V138 Q${x} 196 200 196" fill="none" stroke="#ffd166" stroke-width="9"/>`+cand(x,104,34,on)});
+  c+=`<path d="M200 196 V70" stroke="#ffd166" stroke-width="10"/>`+cand(200,38,34,lit>0||anim);
+  return `<svg class="men" viewBox="0 0 400 260" role="img" aria-label="חנוכייה"><ellipse cx="200" cy="248" rx="120" ry="9" fill="#0a1647"/><path d="M150 246 L200 200 L250 246z" fill="#e0a93a"/><path d="M200 200 L250 246 H222z" fill="#b98422"/>${c}</svg>`;
+}
+
+/* ---- sound ---- */
+let ac=null,muted=store.get('mute',false);
+function beep(f,d,v=.08,type='sine'){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35,.07,'triangle'),i*110));
+
+/* ---- room: real-time over a public MQTT broker, no accounts ---- */
+let room=null,roomState='idle',GAME='',client=null,onPeersCb=null;
+const MYID=Math.random().toString(36).slice(2,10);
+const BROKER='wss://broker.hivemq.com:8884/mqtt';
+function connect(code,cb){
+  if(client){try{client.end(true)}catch(e){}}
+  GAME=code;roomState='wait';onPeersCb=cb;
+  const base='hnkq1/'+code+'/u/',map={};let mine={},raf=0;
+  const flush=()=>{raf=0;const arr=Object.entries(map).map(([id,p])=>({peer:id,sameTab:id===MYID,presence:p}));onPeers({peers:arr})};
+  const sched=()=>{if(!raf)raf=requestAnimationFrame(flush)};
+  const pub=()=>{if(client&&client.connected)client.publish(base+MYID,JSON.stringify(mine),{retain:true,qos:1})};
+  if(!window.mqtt){roomState='none';render();return}
+  client=mqtt.connect(BROKER,{clientId:'hq_'+MYID+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2000,connectTimeout:10000,keepalive:30,
+    will:{topic:base+MYID,payload:'',retain:true,qos:1}});
+  client.on('connect',()=>{roomState='ok';client.subscribe(base+'+',{qos:1});if(Object.keys(mine).length)pub();render(true)});
+  client.on('message',(t,buf)=>{const id=t.slice(base.length);const txt=buf.toString();
+    if(!txt)delete map[id];else{try{const o=JSON.parse(txt);if(o&&typeof o==='object')map[id]=o}catch(e){}}sched()});
+  client.on('offline',()=>{roomState='wait';render(true)});
+  client.on('reconnect',()=>{roomState='wait'});
+  room={presence:async patch=>{const o=Object.assign({},mine);for(const k in patch){if(patch[k]===null)delete o[k];else o[k]=patch[k]}mine=o;pub()}};
+  addEventListener('pagehide',()=>{try{client.publish(base+MYID,'',{retain:true});client.end()}catch(e){}});
+  render();
+}
+const params=new URLSearchParams(location.search);
+const URLCODE=(params.get('g')||'').replace(/\D/g,'').slice(0,6);
+let peers=[];
+const pres=p=>(p&&p.presence)||{};
+
+/* ---- state ---- */
+let role=null;
+const S={ph:'lobby',cat:store.get('cat','m'),count:store.get('count',15),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const P={name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
+
+function onPeers(ch){peers=ch.peers;
+  if(role==='host')hostPeers(ch);
+  if(role==='player')playerPeers();
+  else if(role==='host')render(true);
+}
+
+/* ================= HOST ================= */
+function players(){const m=new Map();for(const p of peers){const pr=pres(p);if(pr.role==='p'&&pr.name&&!m.has(pr.name))m.set(cleanName(pr.name),p)}return m}
+function pushHost(){if(!room||role!=='host')return;
+  const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]).slice(0,60);
+  const q=S.list[S.i];
+  const st={role:'host',ts:Date.now(),g:S.gid,ph:S.ph,i:S.i,n:S.list.length,qid:q??-1,ord:S.ord,dur:S.dur,left:S.ph==='q'?Math.max(0,S.start+S.dur*1000-Date.now()):0,sc};
+  if(S.ph==='rev'){st.cor=S.ord.indexOf(0);st.gain=S.gain;st.pick=Object.fromEntries(Object.entries(S.ans).map(([k,v])=>[k,v.c]))}
+  room.presence({h:st,role:'host'}).catch(()=>{});
+}
+function hostPeers(){ if(S.ph!=='q')return;
+  const now=Date.now(),qid=S.list[S.i];let changed=false;
+  for(const [name,p] of players()){const a=pres(p).a;
+    if(a&&a.g===S.gid&&a.qid===qid&&!S.ans[name]&&a.c>=0&&a.c<4){S.ans[name]={c:a.c,t:now-S.start};changed=true;beep(880,.08,.05)}}
+  if(changed){const n=players().size;if(n&&Object.keys(S.ans).length>=n)reveal();else render(true)}
+}
+function startGame(){
+  let pool=Q.map((q,i)=>i).filter(i=>S.cat==='m'||Q[i][0]===S.cat);
+  pool=shuffle(pool);S.list=S.count==='all'?pool:pool.slice(0,S.count);
+  S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.gid=Math.random().toString(36).slice(2,8);askQ();
+}
+function askQ(){S.ph='q';S.ord=shuffle([0,1,2,3]);S.ans={};S.gain={};S.start=Date.now();
+  clearInterval(S.tick);S.tick=setInterval(()=>{const l=S.start+S.dur*1000-Date.now();const sec=Math.ceil(l/1000);
+    const b=$('#tnum');if(b){b.textContent=Math.max(0,sec);const r=$('#tring');if(r)r.style.strokeDashoffset=String(283*(1-Math.max(0,l)/(S.dur*1000)))}
+    if(sec<=5&&sec>0&&sec!==S.left){beep(660,.06,.05,'square')}S.left=sec;if(l<=0)reveal()},100);
+  render();pushHost();
+}
+function reveal(){if(S.ph!=='q')return;clearInterval(S.tick);S.ph='rev';
+  const cor=S.ord.indexOf(0);
+  for(const [n,a] of Object.entries(S.ans)){if(!(n in S.scores))S.scores[n]=0;
+    const g=a.c===cor?Math.round(1000-500*Math.min(1,a.t/(S.dur*1000))):0;S.gain[n]=g;S.scores[n]+=g}
+  for(const n of players().keys()){if(!(n in S.scores))S.scores[n]=0;if(!(n in S.gain))S.gain[n]=0}
+  chime();render();pushHost();
+}
+function nextStep(){if(S.ph==='rev'){S.ph='board';render();pushHost();return}
+  if(S.ph==='board'){S.i++;if(S.i>=S.list.length){S.ph='end';chime();render();pushHost()}else askQ()}
+}
+function toLobby(){clearInterval(S.tick);S.ph='lobby';render();pushHost()}
+
+function hostView(){
+  const pl=[...players().keys()];
+  const prog=S.list.length?Math.round(8*(S.i+(S.ph==='q'?0:1))/S.list.length):0;
+  const top=`<div class="top"><div style="width:min(150px,22vw)">${menorah(S.ph==='lobby'||S.ph==='end'?8:prog,true)}</div>
+    <div class="sp"><h2 style="font-size:clamp(24px,2.6vw,40px)">שאלה גדולה הייתה פה</h2><div class="mute">${S.ph==='lobby'?'חידון חנוכה':S.ph==='end'?'סוף החידון':`שאלה ${S.i+1} מתוך ${S.list.length}`}</div></div>
+    <div class="row"><button class="btn ghost" id="mute" aria-pressed="${muted}">${muted?'צליל כבוי':'צליל פועל'}</button><button class="btn ghost" id="fs">מסך מלא</button></div></div>`;
+  if(S.ph==='lobby'){
+    const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${l}</button>`).join('')}</div>`;
+    return top+`<div class="card"><h1 class="disp" style="font-size:clamp(30px,4vw,56px)">מצטרפים מהטלפון</h1>
+      <div class="join"><div class="qr">${qrSvg(joinUrl())}</div><div>
+      <p style="font-size:clamp(17px,1.7vw,23px);margin-top:0">סרקו את הקוד במצלמה של הטלפון, או היכנסו לכתובת והקלידו את קוד המשחק:</p>
+      <p class="mute" style="direction:ltr;text-align:right;overflow-wrap:anywhere;margin:0">${esc(location.host+location.pathname)}</p>
+      <div class="code">${esc(GAME)}</div>
+      <p class="small" style="color:${roomState==='ok'?'var(--mute)':'var(--gold)'}">${roomState==='ok'?'מחובר, אפשר להצטרף':roomState==='none'?'אין חיבור לרשת. אפשר לשחק במסך אחד, וכולם עונים בקול.':'מתחבר…'}</p></div></div>
+      <div class="players">${pl.length?pl.map(n=>`<span class="chip">${esc(n)}</span>`).join(''):'<span class="mute">עוד אין משתתפים…</span>'}</div>
+      <p class="mute small">${pl.length} משתתפים</p></div>
+      <div class="card settings">
+        <b>נושא</b>${seg('cat',[['m','מעורב'],['h','הלכה ומנהג'],['s','היסטוריה']])}
+        <b>מספר שאלות</b>${seg('count',[[10,'10'],[15,'15'],[20,'20'],['all','כל השאלות']])}
+        <b>זמן לשאלה</b>${seg('dur',[[15,'15 שניות'],[25,'25 שניות'],[40,'40 שניות']])}
+      </div>
+      <div class="row"><button class="btn" id="go" style="font-size:24px;padding:14px 40px">מתחילים!</button><span class="mute">${Q.length} שאלות במאגר</span></div>`;
+  }
+  const qq=Q[S.list[S.i]];
+  if(S.ph==='q'||S.ph==='rev'){
+    const cor=S.ord.indexOf(0),rev=S.ph==='rev';
+    const cnt=[0,0,0,0];Object.values(S.ans).forEach(a=>cnt[a.c]++);
+    const tiles=S.ord.map((o,s)=>`<div class="tile c${s} ${rev?(s===cor?'win':'dim'):''}"><span class="L">${LET[s]}</span><span>${esc(qq[2][o])}</span>${rev?`<span class="cnt">${cnt[s]}</span>`:''}</div>`).join('');
+    const sec=Math.max(0,Math.ceil((S.start+S.dur*1000-Date.now())/1000));
+    return top+`<div class="row"><span class="chip">${qq[0]==='h'?'הלכה ומנהג':'היסטוריה'}</span><span class="sp"></span>
+      ${rev?'':`<span class="chip">ענו ${Object.keys(S.ans).length} מתוך ${pl.length}</span>`}
+      ${rev?'':`<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#0d1b57" stroke-width="9"/><circle id="tring" cx="50" cy="50" r="45" fill="none" stroke="#ff8a1f" stroke-width="9" stroke-dasharray="283" stroke-dashoffset="${283*(1-Math.max(0,S.start+S.dur*1000-Date.now())/(S.dur*1000))}" stroke-linecap="round"/></svg><b id="tnum">${sec}</b></div>`}</div>
+      <h1 class="qtext">${esc(qq[1])}</h1><div class="tiles">${tiles}</div>
+      ${rev?`<div class="card expl">${esc(qq[3])}</div><div class="row"><span class="sp"></span><button class="btn" id="next">לוח התוצאות</button></div>`
+           :`<div class="row"><span class="sp"></span><button class="btn ghost" id="rev">חשיפת התשובה</button></div>`}`;
+  }
+  const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...sc.map(x=>x[1]));
+  if(S.ph==='board'){
+    return top+`<h1 class="disp" style="text-align:center;font-size:clamp(32px,4vw,60px)">לוח התוצאות</h1><div class="board">
+      ${sc.slice(0,8).map(([n,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar" style="width:${Math.max(18,100*v/mx)}%">${esc(n)}</div><span>${v}${S.gain[n]?` <small class="mute">+${S.gain[n]}</small>`:''}</span></div>`).join('')||'<p class="mute" style="text-align:center">אין עדיין משתתפים עם ניקוד</p>'}
+      </div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.i+1>=S.list.length?'לתוצאות הסופיות':'לשאלה הבאה'}</button></div>`;
+  }
+  // end
+  const p=k=>sc[k]?`${esc(sc[k][0])}<small>${sc[k][1]} נקודות</small>`:'';
+  return top+`<h1 class="disp" style="text-align:center;font-size:clamp(36px,5vw,72px)">חג אורים שמח!</h1>
+    <div class="pod"><div class="p2">${p(1)||'—'}</div><div class="p1">${p(0)||'—'}</div><div class="p3">${p(2)||'—'}</div></div>
+    <div class="board">${sc.slice(3,12).map(([n,v],k)=>`<div class="brow" style="font-size:20px"><span>${k+4}</span><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div>
+    <div class="row"><span class="sp"></span><button class="btn" id="again">משחק חדש</button></div>`;
+}
+
+/* ================= PLAYER ================= */
+function host(){let h=null;for(const p of peers){const pr=pres(p);if(pr.role==='host'&&pr.h&&(!h||pr.h.ts>h.ts))h=pr.h}return h}
+function playerPeers(){const h=host();
+  if(h&&h.ph==='q'){const key=h.g+':'+h.qid;if(key!==P.lastKey){P.lastKey=key;P.my=null;P.deadline=Date.now()+h.left;
+    clearInterval(P.tick);P.tick=setInterval(()=>{const e=$('#ptime');if(e)e.textContent=Math.max(0,Math.ceil((P.deadline-Date.now())/1000))},250)}}
+  else clearInterval(P.tick);
+  if(h!==P.hostSig){P.hostSig=h;render()}
+}
+function answer(s){const h=host();if(!h||h.ph!=='q'||P.my)return;P.my={qid:h.qid,c:s,g:h.g};
+  room.presence({a:{g:h.g,qid:h.qid,c:s}}).catch(()=>{});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};render()}
+function playerView(){
+  if(!P.joined)return `<div class="ph"><div style="max-width:260px;margin:0 auto;width:100%">${menorah(8,true)}</div>
+    <h1 class="disp big" style="text-align:center">מצטרפים לחידון</h1>
+    <form id="jf" class="card" style="display:grid;gap:12px"><label for="nm"><b>איך קוראים לך?</b></label>
+    <input id="nm" maxlength="18" autocomplete="nickname" value="${esc(P.name)}" placeholder="למשל: סבתא רחל">
+    <label for="cd"><b>קוד המשחק</b> <span class="mute small">(מופיע על המסך הגדול)</span></label>
+    <input id="cd" inputmode="numeric" maxlength="6" value="${esc(GAME||URLCODE)}" placeholder="5 ספרות" style="letter-spacing:.2em;text-align:center;font-size:24px">
+    <p id="jerr" class="small" style="margin:0;color:var(--gold)"></p>
+    <button class="btn" type="submit">הצטרפות</button></form></div>`;
+  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span><span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
+  if(!h)return `<div class="ph">${me}<div class="center"><div style="width:200px">${menorah(1,true)}</div><p class="big disp">מחכים למסך הראשי…</p><p class="mute">${roomState==='ok'?`מחוברים למשחק ${esc(GAME)}. אם שום דבר לא קורה, בדקו שהקוד נכון.`:'מתחברים…'}</p></div></div>`;
+  if(h.ph==='lobby')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">את/ה בפנים!</p><p class="mute">חכו שהמנחה יתחיל. השאלה תופיע על המסך הגדול, ופה בוחרים תשובה.</p></div></div>`;
+  const qq=Q[h.qid];
+  if(h.ph==='q'){
+    if(P.my&&P.my.qid===h.qid&&P.my.g===h.g)return `<div class="ph">${me}<div class="center"><div class="tile c${P.my.c}" style="width:140px;height:140px;justify-content:center;border-radius:50%"><span class="L">${LET[P.my.c]}</span></div><p class="big disp">ננעל!</p><p class="mute">מחכים לשאר המשתתפים…</p></div></div>`;
+    return `<div class="ph">${me}<div class="row"><span class="mute">שאלה ${h.i+1} מתוך ${h.n}</span><span class="sp"></span><span class="chip">נותרו <b id="ptime">${Math.max(0,Math.ceil((P.deadline-Date.now())/1000))}</b> שניות</span></div>
+      <p style="font-weight:700;font-size:19px;margin:0">${qq?esc(qq[1]):''}</p>
+      <div class="tiles">${h.ord.map((o,s)=>`<button class="tile c${s}" data-a="${s}"><span class="L">${LET[s]}</span><span>${qq?esc(qq[2][o]):''}</span></button>`).join('')}</div></div>`;
+  }
+  const rank=h.sc?h.sc.findIndex(x=>x[0]===P.name)+1:0;
+  if(h.ph==='rev'){const g=h.gain?h.gain[P.name]:0;const picked=h.pick?h.pick[P.name]:undefined;const ok=picked!==undefined&&picked===h.cor;
+    return `<div class="ph">${me}<div class="center"><div class="res ${ok?'ok':'no'}"><div class="big disp">${ok?'נכון!':picked===undefined?'לא נבחרה תשובה':'לא הפעם'}</div><div>${ok?`+${g} נקודות`:`התשובה הנכונה: ${LET[h.cor]??''}, ${qq?esc(qq[2][0]):''}`}</div></div>
+      ${rank?`<p class="big disp">מקום ${rank}</p>`:''}<p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
+  }
+  if(h.ph==='board')return `<div class="ph">${me}<div class="center"><p class="big disp">${rank?`את/ה במקום ${rank}`:'לוח התוצאות'}</p><p class="mute">השאלה הבאה תכף מגיעה…</p></div></div>`;
+  return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">${rank===1?'ניצחת!':rank?`סיימת במקום ${rank}`:'החידון הסתיים'}</p><p class="mute">חג אורים שמח!</p></div></div>`;
+}
+
+/* ================= HOME / RENDER ================= */
+function homeView(){
+  return `<div class="hero"><div><h1>שאלה גדולה הייתה פה</h1>
+    <p>חידון חנוכה למשפחה: השאלה על המסך הגדול, וכל אחד עונה מהטלפון שלו. ${Q.length} שאלות בהלכות החג ובהיסטוריה של המכבים, עם מקור לכל תשובה.</p>
+    <div class="choose"><button class="btn" id="asHost"><b>אני המסך הראשי</b><span>מחשב או טלוויזיה, מנהל את המשחק</span></button>
+    <button class="btn ghost" id="asPlayer"><b>אני משתתף</b><span>עונים מהטלפון, עם קוד משחק</span></button></div></div>
+    <div class="pic">${menorah(8,true)}</div></div>
+    <p class="foot">התשובות מסומנות באותיות הסביבון נ ג ה פ. ניקוד: 500 עד 1000 נקודות לתשובה נכונה, לפי המהירות.</p>`;
+}
+let lastHTML='';
+function render(soft){
+  const html=role==='host'?hostView():role==='player'?playerView():homeView();
+  if(soft&&html===lastHTML)return;
+  // keep typed name while re-rendering the join form
+  const nm=$('#nm');if(nm)P.name=nm.value;const cdi=$('#cd');const cdv=cdi?cdi.value:null;
+  lastHTML=html;app.innerHTML=html;
+  if(role==='player'&&!P.joined){const n=$('#nm');if(n){n.value=P.name}const c2=$('#cd');if(c2&&cdv!==null)c2.value=cdv}
+}
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()}catch(_){}
+  const id=t.id;
+  if(id==='asHost'){role='host';S.ph='lobby';connect(String(10000+Math.floor(Math.random()*90000)));pushHost();return}
+  if(id==='asPlayer'){role='player';render();return}
+  if(id==='go'){startGame();return}
+  if(id==='rev'){reveal();return}
+  if(id==='next'){nextStep();return}
+  if(id==='again'){toLobby();return}
+  if(id==='mute'){muted=!muted;store.set('mute',muted);render();return}
+  if(id==='fs'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){};return}
+  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=k==='cat'?v:(v==='all'?'all':+v);store.set(k,S[k]);render();return}
+  if(t.dataset.a!==undefined){answer(+t.dataset.a);return}
+});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='jf')return;
+  const n=cleanName($('#nm').value);const code=($('#cd').value||'').replace(/\D/g,'');
+  if(!n||code.length<4){$('#jerr').textContent='צריך להקליד שם וקוד משחק';return}
+  P.name=n;store.set('name',n);P.joined=true;connect(code);
+  room.presence({role:'p',name:n,a:null});render();
+  setTimeout(()=>{const taken=new Set();for(const p of peers){const pr=pres(p);if(pr.role==='p'&&!p.sameTab&&pr.name&&(pr.name!==P.name||p.peer<MYID))taken.add(pr.name)}
+    if(taken.has(P.name)){let k=2;while(taken.has(n+' '+k))k++;P.name=n+' '+k;room.presence({name:P.name});render()}},2500);
+});
+document.addEventListener('keydown',e=>{if(role!=='host'||e.target.tagName==='INPUT')return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='q')reveal();else if(S.ph==='rev'||S.ph==='board')nextStep()}});
+if(URLCODE){role='player'}
+render();
+}
+</script>
+</body>
+</html>
