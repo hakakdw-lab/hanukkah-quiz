@@ -99,6 +99,13 @@ input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2p
 .chip.star{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
 select{font:inherit;font-size:16px;padding:10px;border-radius:12px;background:#0d1b57;color:var(--ink);border:2px solid #3a55c4}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.testb{border:3px solid var(--gold);text-align:center;display:grid;gap:4px;font-size:clamp(16px,1.5vw,21px)}
+.cds{display:inline-flex;gap:5px;vertical-align:middle;margin-inline-start:8px}.cds i{display:block;width:6px;height:16px;background:#f6f4ee;border-radius:2px;position:relative;margin-top:8px}.cds i::before{content:"";position:absolute;left:-1px;top:-9px;width:8px;height:9px;background:#ff8a1f;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.ordl{font-size:clamp(20px,2.2vw,32px);font-weight:700;margin:6px 0;padding-inline-start:1.4em}
+.cert{width:min(100%,980px);margin:0 auto;background:#fdf8ea;color:#13277a;border-radius:20px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.ci{border:7px double #c9962e;border-radius:12px;padding:clamp(16px,3vw,40px);text-align:center;display:grid;gap:8px;justify-items:center;font-size:clamp(17px,1.7vw,23px)}
+.cm{width:min(220px,40%)}.cm rect{stroke:#c9962e;stroke-width:2}.ct{font-size:clamp(34px,5vw,66px);margin:0}.cn{font-size:clamp(40px,6vw,84px);color:#b9461a;margin:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
 .foot{font-size:13px;color:var(--mute);text-align:center}
 </style>
 </head>
@@ -280,11 +287,11 @@ function mediaHTML(v){const id=ytId(v.u);
 function wireVideo(box,v){const vd=box.querySelector('video');if(!vd)return;vd.src=v.u;
   vd.addEventListener('loadedmetadata',()=>{try{vd.currentTime=v.s||0}catch(e){}});if(v.t)vd.addEventListener('timeupdate',()=>{if(vd.currentTime>=v.t)vd.pause()})}
 function playMedia(v){stopClip();const st=$('#stage'),cap=$('#cap');if(!st)return;cap.textContent='';const bar=$('#cbar');if(bar)bar.style.width='0';st.innerHTML=mediaHTML(v);wireVideo(st,v)}
-function spin(){const dr=document.getElementById('dr'),fl=document.getElementById('fl'),face=document.getElementById('face');if(!dr)return;
-  const T=6500,end=90*(4*14+1)+45,t0=performance.now();const L=['נ','ג','ה','פ'];
+function spin(tg=1,cx=600,cy=560){const dr=document.getElementById('dr'),fl=document.getElementById('fl'),face=document.getElementById('face');if(!dr)return;
+  const T=6500,end=90*(4*14+tg)+45,t0=performance.now();const L=['נ','ג','ה','פ'];
   const id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/T),e=1-Math.pow(1-p,3),a=end*e;
     fl.textContent=L[Math.floor(a/90)%4];const sx=.25+.75*Math.sin(Math.PI*((a%90)/90));face.setAttribute('transform',`scale(${sx.toFixed(3)},1)`);
-    const tilt=p<1?7*Math.sin(p*60)*(1-p):14;dr.setAttribute('transform',`translate(600 560) rotate(${tilt.toFixed(2)} 0 140)`);
+    const tilt=p<1?7*Math.sin(p*60)*(1-p):14;dr.setAttribute('transform',`translate(${cx} ${cy}) rotate(${tilt.toFixed(2)} 0 140)`);
     if(p>=1)clearInterval(id)},30);clipT.push(id)}
 function stopClip(){clipT.forEach(t=>{clearTimeout(t);clearInterval(t)});clipT=[]}
 function playClip(name){if(name&&typeof name==='object'){playMedia(name);return}stopClip();const c=CLIPS[name],st=$('#stage'),cap=$('#cap');if(!c||!st)return;st.innerHTML=c.svg;cap.textContent='';
@@ -293,7 +300,18 @@ function playClip(name){if(name&&typeof name==='object'){playMedia(name);return}
     if(p>=1){clearInterval(pid);const b=$('#toq');if(b)b.classList.add('pulse')}},200);clipT.push(pid)}
 
 Q.push(...VQ);
+Q.push(
+['s',`סדרו את האירועים לפי סדר ההתרחשות`,[`גזירות אנטיוכוס`,`מתתיהו פותח במרד במודיעין`,`טיהור המקדש וחנוכת המזבח`,`יהודה המכבי נופל בקרב אלעשה`],`הגזירות (167 לפנה"ס), המרד במודיעין (167-166), טיהור המקדש (164) ונפילת יהודה (160).`,0,2,null,1],
+['s',`סדרו את מנהיגי בית חשמונאי לפי סדר הנהגתם`,[`יהודה המכבי`,`יונתן`,`שמעון`,`יוחנן הורקנוס`],`אחרי מות מתתיהו הנהיג יהודה, אחריו יונתן, אחריו שמעון, ואחריו בנו של שמעון, יוחנן הורקנוס.`,0,3,null,1],
+['s',`סדרו לפי הסדר בסיפור "מאי חנוכה" שבגמרא`,[`היוונים טימאו את השמנים בהיכל`,`מלכות בית חשמונאי גברה וניצחה`,`מצאו פך שמן אחד בחותם הכהן הגדול`,`לשנה אחרת קבעו את הימים לחג`],`"כשנכנסו יוונים להיכל טמאו כל השמנים שבהיכל, וכשגברה מלכות בית חשמונאי ונצחום... ולא מצאו אלא פך אחד... לשנה אחרת קבעום" (שבת כא ע"ב).`,0,2,null,1],
+['r',`סדרו מהמספר הקטן לגדול`,[`מספר בני מתתיהו`,`מספר הנרות במנורת המקדש`,`מספר הנרות בחנוכייה, כולל השמש`,`מספר הנרות בכל ימי החג, בלי השמש`],`5, 7, 9 ו־36.`,0,1,null,1]);
 const BASEN=Q.length;
+const isOrd=i=>!!(Q[i]&&Q[i][7]);
+const LUCKTXT=['נ: ניקוד רגיל','ג: ניקוד כפול!','ה: חצי ניקוד','פ: השאלה הזאת שווה 0'],LUCKM=[1,2,.5,0];
+const cands=k=>k?`<span class="cds">${'<i></i>'.repeat(Math.min(8,k))}</span>`:'';
+const sgn=v=>(v>0?'+':'')+v;
+const SPINSVG=`<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#1a2a78"/><ellipse cx="800" cy="800" rx="760" ry="200" fill="#7a4a1f"/><ellipse cx="800" cy="780" rx="740" ry="180" fill="#8f5a28"/><ellipse cx="800" cy="745" rx="140" ry="20" fill="#5a3618" opacity=".6"/>
+<g id="dr" transform="translate(800 600)"><rect x="-16" y="-270" width="32" height="90" rx="8" fill="#e0a93a"/><rect x="-130" y="-190" width="260" height="220" rx="18" fill="#f2711c"/><path d="M-130 25 L0 145 L130 25z" fill="#c4560f"/><g id="face"><text id="fl" x="0" y="-25" text-anchor="middle" font-size="180" fill="#fff" font-family="Suez One">נ</text></g></g></svg>`;
 const EASY=[`כמה נרות מדליקים בליל החמישי`,`כמה ברכות מברכים`,`באיזה חודש מסתיימת`,`על הסביבון בארץ כתוב`,`באיזה מקום פרץ`,`מי היה המלך שגזר`,`לפי "על הניסים"`,`תשבץ הגיון: "יש לו ארבע`,`תשבץ הגיון: "הוא לא שוקע`,`תשבץ הגיון: "ספוג`,`חידה: "כסף`,`תשבץ הגיון: "יש לה לב`,`חידה: "חנו"`,`תשבץ הגיון: "חודש`,`הסביבון נפל על ג`,`כמה נרות דלקו במנורת`,`איזה שמן הוא המובחר`,`למה מדליקים "שמש"`],HARD=[`לפי הרמ"א, מה מנהג`,`מעל איזה גובה`,`מהלילה השני ואילך`,`מה קוראים בתורה`,`הנר כבה מעצמו`,`לפי הגמרא, עד מתי`,`לעני יש כסף`,`מה עושים בשעת סכנה`,`איזה מבני מתתיהו נהרג`,`באיזה קרב נפל`,`לאיזה אל הקדיש`,`באיזו שפה נכתבה`,`בימי מי מבני`,`איזה יום נקבע לחג`,`באיזה קרב הפתיע`,`חידת גימטריה`,`האם סדר ההדלקה בסרטון`,`תחת איזו ממלכה`,`מי שם קץ`,`לפי ספר מקבים א, כמה`];
 const diff=i=>{const q=Q[i];if(!q)return 2;if(q[5])return q[5];const t=q[1];return EASY.some(p=>t.startsWith(p))?1:HARD.some(p=>t.startsWith(p))?3:2};
 const MULT=[0,1,1.5,2],DLAB=['','קלה','בינונית','קשה'];
@@ -350,8 +368,8 @@ const pres=p=>(p&&p.presence)||{};
 
 /* ---- state ---- */
 let role=null;
-const S={mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:store.get('count',15),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
-const P={name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
+const S={test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:store.get('count',15),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const P={seq:[],bet:null,betKey:'',remote:store.get('remote',false),name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
 
 function onPeers(ch){peers=ch.peers;
   if(role==='host'){hostPeers(ch);if(S.ph==='lobby'){const j=JSON.stringify([players().size,teamMap()]);if(j!==S.lastTA){S.lastTA=j;pushHost()}}}
@@ -363,29 +381,46 @@ function onPeers(ch){peers=ch.peers;
 function players(){const m=new Map();for(const p of peers){const pr=pres(p);if(pr.role==='p'&&pr.name&&!m.has(pr.name))m.set(cleanName(pr.name),p)}return m}
 function pushHost(){if(!room||role!=='host')return;
   const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]).slice(0,60);
-  const q=S.list[S.i];
-  const st={role:'host',ts:Date.now(),g:S.gid,ph:S.ph,i:S.i,n:S.list.length,qid:q??-1,ord:S.ord,dur:S.dur,left:S.ph==='q'?Math.max(0,S.start+S.dur*1000-Date.now()):0,sc};
-  const cur=S.list[S.i];st.tm=nT();st.ta=teamMap();st.ts=S.tscores;st.d=diff(cur);st.star=isStar();st.hint=S.hint;st.hide=S.hide;st.hv=S.votes;st.hn=players().size;st.hok=S.hints==='1';st.pause=!!S.paused;
+  const q=curQ();
+  const st={role:'host',ts:Date.now(),g:S.gid,ph:S.ph,i:S.i,n:S.list.length,qid:q??-1,ord:S.ord,dur:S.dur,left:S.ph==='q'||S.ph==='test'?Math.max(0,S.start+S.dur*1000-Date.now()):0,sc};
+  const cur=curQ();st.tm=nT();st.ta=teamMap();st.ts=S.tscores;st.d=diff(cur);st.star=isStar();st.hint=S.hint;st.hide=S.hide;st.hv=S.votes;st.hn=players().size;st.hok=S.hints==='1';st.pause=!!S.paused;
   if(S.paused)st.left=Math.max(0,S.start+S.dur*1000-S.paused);
-  if(cur>=BASEN&&Q[cur])st.cq=[Q[cur][0],Q[cur][1],Q[cur][2]];
+  if(cur>=BASEN&&Q[cur])st.cq=[Q[cur][0],Q[cur][1],Q[cur][2],Q[cur][3]];
   if(S.ph==='rev'||S.ph==='board')st.tg=S.tgain;
-  if(S.ph==='rev'){st.cor=S.ord.indexOf(0);st.gain=S.gain;st.pick=Object.fromEntries(Object.entries(S.ans).map(([k,v])=>[k,v.c]))}
+  if(inTest()&&S.tst){st.tw=S.tst.who;st.tpen=S.tst.pen;st.tname=S.tst.label;if(S.ph==='trev')st.tres=S.tres}
+  st.isbet=!!(S.betSet&&S.betSet.has(S.i));st.bets=S.bets||{};st.bn=Object.keys(S.bets||{}).length;st.luck=S.luckyRes;st.ordq=isOrd(cur);st.cand=S.cand||{};
+  if(S.ph==='vid'&&Q[cur]&&typeof Q[cur][4]==='object')st.cv=Q[cur][4];
+  if(S.paused&&Q[cur]&&Q[cur][6])st.hvid=Q[cur][6];
+  if(S.ph==='cert'){const sc2=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);if(nT()){const ts=S.tscores.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]);st.win=ts[0]?TEAMS[ts[0][0]]:''}else st.win=sc2[0]?sc2[0][0]:''}
+  if(S.ph==='rev'){st.okm=S.okm;st.sb=S.sb}
+  if(S.ph==='rev'||S.ph==='trev'){st.cor=S.ord.indexOf(0);st.gain=S.gain;st.pick=Object.fromEntries(Object.entries(S.ans).map(([k,v])=>[k,v.c]))}
   room.presence({h:st,role:'host'}).catch(()=>{});
 }
 const nT=()=>+S.mode||0;
-const isStar=()=>!!(S.stars&&S.stars.has(S.list[S.i]));
-const qMult=()=>MULT[diff(S.list[S.i])]*(isStar()?2:1);
+const inTest=()=>S.ph==='test'||S.ph==='trev';
+const curQ=()=>inTest()?S.tq:S.list[S.i];
+const isStar=()=>!inTest()&&!!(S.stars&&S.stars.has(S.list[S.i]));
+const qMult=()=>MULT[diff(curQ())]*(isStar()?2:1);
 function teamMap(){const pm=players(),k=nT(),cnt=Array(k).fill(0),res={};if(!k)return res;S.tassign=S.tassign||{};
   for(const [n,p] of pm){const t=pres(p).team;if(Number.isInteger(t)&&t>=0&&t<k){res[n]=t;cnt[t]++}}
   for(const [n] of pm){if(res[n]!=null)continue;let t=S.tassign[n];if(!(t>=0&&t<k)){t=cnt.indexOf(Math.min(...cnt));S.tassign[n]=t}res[n]=t;cnt[t]++}
   return res}
-function hostPeers(){ if(S.ph!=='q')return;
+function validA(c,qid){return isOrd(qid)?Array.isArray(c)&&c.length===4&&new Set(c).size===4&&c.every(x=>Number.isInteger(x)&&x>=0&&x<4):Number.isInteger(c)&&c>=0&&c<4&&!S.hide.includes(c)}
+function hostPeers(){
+  if(S.ph==='bet'){const pm=players();let ch=false;for(const [n,p] of pm){const b=pres(p).bet;if(b&&b.g===S.gid&&b.i===S.i&&[0,.25,.5,1].includes(b.v)){const amt=Math.max(0,Math.round((S.scores[n]||0)*b.v));if(S.bets[n]!==amt){S.bets[n]=amt;ch=true}}}
+    if(ch){render(true);pushHost();if(pm.size&&Object.keys(S.bets).length>=pm.size){clearTimeout(S.betT);S.betT=setTimeout(()=>{if(S.ph==='bet')nextPre()},1500)}}return}
+  if(S.ph==='test'){const now=Date.now(),pm=players();let ch=false;
+    for(const [name,p] of pm){if(!S.tst.who.includes(name))continue;const a=pres(p).a;
+      if(a&&a.g===S.gid&&a.qid===S.tq&&!S.ans[name]&&validA(a.c,S.tq)){S.ans[name]={c:a.c,t:now-S.start};ch=true;beep(880,.08,.05)}}
+    const present=S.tst.who.filter(n=>pm.has(n)).length;if(present&&Object.keys(S.ans).length>=present){revealTest();return}
+    if(ch)render(true);return}
+  if(S.ph!=='q')return;
   const now=Date.now(),qid=S.list[S.i],key=S.gid+':'+qid,pm=players();let changed=false,votes=0;
   for(const [name,p] of pm){const pr=pres(p),a=pr.a;
-    if(!S.paused&&a&&a.g===S.gid&&a.qid===qid&&!S.ans[name]&&a.c>=0&&a.c<4&&!S.hide.includes(a.c)){S.ans[name]={c:a.c,t:now-S.start};changed=true;beep(880,.08,.05)}
+    if(!S.paused&&a&&a.g===S.gid&&a.qid===qid&&!S.ans[name]&&validA(a.c,qid)){S.ans[name]={c:a.c,t:now-S.start};changed=true;beep(880,.08,.05)}
     if(pr.hv===key)votes++}
   let push=false;if(votes!==S.votes){S.votes=votes;push=true}
-  if(S.hints==='1'&&!S.hint&&pm.size>0&&votes>=pm.size){activateHint();return}
+  if(S.hints==='1'&&!S.hint&&!isOrd(qid)&&pm.size>0&&votes>=pm.size){activateHint();return}
   const n=pm.size;if(n&&Object.keys(S.ans).length>=n){reveal();return}
   if(push||changed){render(true);if(push)pushHost()}
 }
@@ -402,27 +437,58 @@ function startGame(){
   if(S.count==='all')pool=cust.concat(vids,rest);
   else{const nv=Math.min(vids.length,Math.max(1,Math.round(S.count/4)));pool=cust.slice(0,S.count).concat(vids.slice(0,nv),rest).slice(0,S.count)}
   S.list=shuffle(pool);
+  const N=S.list.length;S.betSet=new Set();S.luckySet=new Set();
+  if(N>=4){S.betSet.add(N-1);const mid=shuffle([...Array(N).keys()].slice(1,N-1));if(N>=6)S.betSet.add(mid.pop());mid.slice(0,N>=8?3:Math.floor(N/3)).forEach(i=>S.luckySet.add(i))}
+  S.streak={};S.cand={};
   const ns=Math.max(1,Math.round(S.list.length/5));S.stars=new Set(S.list.slice().sort((x,y)=>diff(y)-diff(x)+(Math.random()-.5)*.5).slice(0,ns));
-  S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.tscores=Array(nT()).fill(0);S.tgain=[];S.gid=Math.random().toString(36).slice(2,8);askQ();
+  S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.tscores=Array(nT()).fill(0);S.tgain=[];S.tused=[];S.lastTest=undefined;S.tst=null;S.gid=Math.random().toString(36).slice(2,8);askQ();
 }
-function askQ(){S.hint=false;S.hide=[];S.votes=0;S.paused=0;const qq=Q[S.list[S.i]];if(qq&&qq[4]){S.ph='vid';S.ans={};S.gain={};S.ord=shuffle([0,1,2,3]);render();playClip(qq[4]);pushHost();return}runQ()}
-function runQ(){stopClip();S.ph='q';if(!Q[S.list[S.i]][4])S.ord=shuffle([0,1,2,3]);S.ans={};S.gain={};S.start=Date.now();
+function askQ(){S.hint=false;S.hide=[];S.votes=0;S.paused=0;S.lucky=1;S.luckyRes=null;S.lt=null;S.bets={};S.ans={};S.gain={};S.pre=[];
+  if(S.luckySet&&S.luckySet.has(S.i))S.pre.push('spin');if(S.betSet&&S.betSet.has(S.i))S.pre.push('bet');nextPre()}
+function nextPre(){const p=S.pre.shift();
+  if(p==='spin'){S.ph='spin';S.lt=Math.floor(Math.random()*4);S.lucky=LUCKM[S.lt];render();pushHost();spin(S.lt,800,600);
+    clearTimeout(S.spT);S.spT=setTimeout(()=>{if(S.ph!=='spin')return;S.luckyRes=S.lt;const e=$('#lres');if(e)e.textContent=LUCKTXT[S.lt];chime();pushHost()},6700);return}
+  if(p==='bet'){S.ph='bet';render();pushHost();clearTimeout(S.betT);S.betT=setTimeout(()=>{if(S.ph==='bet')nextPre()},45000);return}
+  clearTimeout(S.betT);clearTimeout(S.spT);
+  const qq=Q[S.list[S.i]];if(qq&&qq[4]){S.ph='vid';S.ord=shuffle([0,1,2,3]);render();playClip(qq[4]);pushHost();return}runQ()}
+function runQ(){stopClip();S.ph='q';if(!Q[S.list[S.i]][4])S.ord=shuffle([0,1,2,3]);S.ans={};S.gain={};if(S.luckyRes==null&&S.lt!=null)S.luckyRes=S.lt;S.start=Date.now();
+  startTimer();render();pushHost();
+}
+function startTimer(){
   clearInterval(S.tick);S.tick=setInterval(()=>{if(S.paused)return;const l=S.start+S.dur*1000-Date.now();const sec=Math.ceil(l/1000);
     const b=$('#tnum');if(b){b.textContent=Math.max(0,sec);const r=$('#tring');if(r)r.style.strokeDashoffset=String(283*(1-Math.max(0,l)/(S.dur*1000)))}
-    if(sec<=5&&sec>0&&sec!==S.left){beep(660,.06,.05,'square')}S.left=sec;if(l<=0)reveal()},100);
-  render();pushHost();
+    if(sec<=5&&sec>0&&sec!==S.left){beep(660,.06,.05,'square')}S.left=sec;if(l<=0){S.ph==='test'?revealTest():reveal()}},100);
 }
+function maybeTest(){const th=+S.test||0;if(!th||S.i-(S.lastTest??-99)<3)return false;
+  let who,label,gap,team=null;
+  if(nT()){const ts=S.tscores.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]);if(ts.length<2)return false;gap=ts[0][1]-ts[1][1];team=ts[0][0];const tm=teamMap();who=Object.keys(tm).filter(n=>tm[n]===team);label=TEAMS[team]}
+  else{const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);if(sc.length<2)return false;gap=sc[0][1]-sc[1][1];who=[sc[0][0]];label=sc[0][0]}
+  if(gap<th||!who.length)return false;
+  const used=new Set(S.list),cand=Q.map((q,i)=>i).filter(i=>i<BASEN&&!used.has(i)&&!Q[i][4]&&!Q[i][7]&&!S.tused.includes(i));
+  const hard=cand.filter(i=>diff(i)===3),pick=hard.length?hard:cand;if(!pick.length)return false;
+  S.tq=pick[Math.floor(Math.random()*pick.length)];S.tused.push(S.tq);
+  S.tst={who,label,team,gap,pen:Math.round(gap/2)};S.lastTest=S.i;S.ph='test';S.ord=shuffle([0,1,2,3]);S.ans={};S.gain={};S.hint=false;S.hide=[];S.paused=0;S.start=Date.now();
+  beep(392,.4,.08,'triangle');startTimer();render();pushHost();return true}
+function revealTest(){if(S.ph!=='test')return;clearInterval(S.tick);S.ph='trev';const cor=S.ord.indexOf(0),t=S.tst;
+  const right=t.who.filter(n=>S.ans[n]&&S.ans[n].c===cor).length,pass=t.team==null?right>0:right*2>t.who.length;
+  if(!pass){if(t.team==null)S.scores[t.who[0]]=(S.scores[t.who[0]]||0)-t.pen;else S.tscores[t.team]-=t.pen}
+  S.tres={pass,right,of:t.who.length};chime();render();pushHost()}
+function correctA(c){return isOrd(curQ())?Array.isArray(c)&&c.every((x,k)=>S.ord[x]===k):c===S.ord.indexOf(0)}
 function reveal(){if(S.ph!=='q')return;clearInterval(S.tick);S.ph='rev';
-  const cor=S.ord.indexOf(0),m=qMult()*(S.hint?.5:1);
-  for(const [n,a] of Object.entries(S.ans)){if(!(n in S.scores))S.scores[n]=0;
-    const g=a.c===cor?Math.round((1000-500*Math.min(1,a.t/(S.dur*1000)))*m):0;S.gain[n]=g;S.scores[n]+=g}
-  for(const n of players().keys()){if(!(n in S.scores))S.scores[n]=0;if(!(n in S.gain))S.gain[n]=0}
+  const m=qMult()*(S.hint?.5:1)*S.lucky;S.okm={};S.sb=[];
+  const names=new Set([...players().keys(),...Object.keys(S.ans)]);
+  for(const n of names){if(!(n in S.scores))S.scores[n]=0;const a=S.ans[n],ok=!!a&&correctA(a.c);S.okm[n]=ok;
+    let g=ok?Math.round((1000-500*Math.min(1,a.t/(S.dur*1000)))*m):0;
+    if(S.bets[n])g+=ok?S.bets[n]:-S.bets[n];
+    if(ok){S.streak[n]=(S.streak[n]||0)+1;if(S.streak[n]%3===0){g+=500;S.cand[n]=Math.min(8,(S.cand[n]||0)+1);S.sb.push(n)}}else S.streak[n]=0;
+    S.gain[n]=g;S.scores[n]+=g}
   if(nT()){const sum=Array(nT()).fill(0),mem=Array(nT()).fill(0);const tm=teamMap();for(const n of players().keys()){const t=tm[n]|0;mem[t]++;sum[t]+=S.gain[n]||0}
     S.tgain=sum.map((v,t)=>mem[t]?Math.round(v/mem[t]):0);S.tgain.forEach((v,t)=>S.tscores[t]=(S.tscores[t]||0)+v)}
   chime();render();pushHost();
 }
-function nextStep(){if(S.ph==='rev'){S.ph='board';render();pushHost();return}
-  if(S.ph==='board'){S.i++;if(S.i>=S.list.length){S.ph='end';chime();render();pushHost()}else askQ()}
+function nextStep(){if(S.ph==='cert'){S.ph='end';render();pushHost();return}if(S.ph==='rev'){S.ph='board';render();pushHost();return}
+  if(S.ph==='board'&&S.i+1<S.list.length&&maybeTest())return;
+  if(S.ph==='board'||S.ph==='trev'){S.i++;if(S.i>=S.list.length){S.ph='end';chime();render();pushHost()}else askQ()}
 }
 function toLobby(){clearInterval(S.tick);stopClip();S.ph='lobby';render();pushHost()}
 
@@ -450,37 +516,50 @@ function hostView(){
         <b>רמת קושי</b>${seg('level',[['0','מעורב'],['1','קל'],['2','בינוני'],['3','קשה']])}
         <b>סרטונים</b>${seg('vid',[['1','כולל שאלות סרטון'],['0','בלי סרטונים']])}
         <b>אופן משחק</b>${seg('mode',[['0','כל אחד לעצמו'],['2','2 קבוצות'],['3','3 קבוצות'],['4','4 קבוצות']])}
+        <b>שאלת מבחן למוביל</b>${seg('test',[['0','כבוי'],['2000','בפער 2000'],['3000','בפער 3000'],['5000','בפער 5000']])}
         <b>רמזים</b>${seg('hints',[['1','מותר לבקש רמז'],['0','בלי רמזים']])}
       </div>
       <div class="row"><button class="btn" id="go" style="font-size:24px;padding:14px 40px">מתחילים!</button><span class="mute">${Q.length} שאלות במאגר</span></div>`;
   }
-  const qq=Q[S.list[S.i]];
+  const qq=Q[curQ()];
+  if(S.ph==='spin')return top+`<div style="display:grid;gap:10px;justify-items:center;text-align:center"><h1 class="disp" style="font-size:clamp(32px,4vw,60px)">סביבון המזל!</h1><p class="mute" style="margin:0">נ: ניקוד רגיל · ג: כפול · ה: חצי · פ: השאלה שווה 0</p>
+      <div class="stage" style="width:min(100%,72vh)">${SPINSVG}</div><p class="cap" id="lres">${S.luckyRes!=null?LUCKTXT[S.luckyRes]:'מסתובב…'}</p><button class="btn" id="afterspin">לשאלה</button></div>`;
+  if(S.ph==='bet')return top+`<div class="center" style="text-align:center"><h1 class="disp" style="font-size:clamp(36px,5vw,72px)">שאלת הימור!</h1>
+      <p style="font-size:clamp(18px,2vw,28px);max-width:30em">${S.i===S.list.length-1?'השאלה האחרונה! ':''}כל אחד בוחר בטלפון כמה מהנקודות שלו להמר. תשובה נכונה מוסיפה את סכום ההימור, ותשובה שגויה מורידה אותו.</p>
+      <span class="chip" style="font-size:22px">הימרו ${Object.keys(S.bets).length} מתוך ${pl.length}</span><button class="btn" id="afterbet">לשאלה</button></div>`;
   if(S.ph==='vid')return top+`<div class="row"><span class="chip">שאלת סרטון</span><span class="mute">צפו בסרטון, והשאלה תופיע אחריו</span><span class="sp"></span><button class="btn ghost" id="replay">הפעלה מחדש</button><button class="btn" id="toq">לשאלה</button></div>
       <div class="stage" id="stage"></div><div class="cbarw"><i id="cbar"></i></div><p class="cap" id="cap"></p>`;
-  if(S.ph==='q'||S.ph==='rev'){
-    const cor=S.ord.indexOf(0),rev=S.ph==='rev';
-    const cnt=[0,0,0,0];Object.values(S.ans).forEach(a=>cnt[a.c]++);
-    const tiles=S.ord.map((o,s)=>`<div class="tile c${s} ${rev?(s===cor?'win':'dim'):(S.hide.includes(s)?'dim':'')}"><span class="L">${LET[s]}</span><span>${esc(qq[2][o])}</span>${rev?`<span class="cnt">${cnt[s]}</span>`:''}</div>`).join('');
+  if(S.ph==='q'||S.ph==='rev'||inTest()){
+    const cor=S.ord.indexOf(0),rev=S.ph==='rev'||S.ph==='trev';
+    const cnt=[0,0,0,0];Object.values(S.ans).forEach(a=>{if(typeof a.c==='number')cnt[a.c]++});const oq=isOrd(curQ());
+    const tiles=S.ord.map((o,s)=>`<div class="tile c${s} ${rev?(s===cor?'win':'dim'):(S.hide.includes(s)?'dim':'')}"><span class="L">${LET[s]}</span><span>${esc(qq[2][o])}</span>${rev&&!oq?`<span class="cnt">${cnt[s]}</span>`:''}</div>`).join('');
     const sec=Math.max(0,Math.ceil((S.start+S.dur*1000-Date.now())/1000));
-    return top+`<div class="row"><span class="chip">${qq[0]==='h'?'הלכה ומנהג':qq[0]==='s'?'היסטוריה':qq[0]==='c'?'הסרטון שלכם':'חידה'}</span>${isStar()?'<span class="chip star">★ שאלת כוכבית · ניקוד כפול</span>':''}<span class="chip">${DLAB[diff(S.list[S.i])]} · ×${qMult()}</span>${S.hint?'<span class="chip">רמז: חצי ניקוד</span>':''}${!rev&&S.hints==='1'&&!S.hint?`<span class="chip">בקשות רמז ${S.votes}/${pl.length}</span>`:''}<span class="sp"></span>
-      ${rev?'':`<span class="chip">ענו ${Object.keys(S.ans).length} מתוך ${pl.length}</span>`}
+    return top+`<div class="row"><span class="chip">${qq[0]==='h'?'הלכה ומנהג':qq[0]==='s'?'היסטוריה':qq[0]==='c'?'הסרטון שלכם':'חידה'}</span>${isStar()?'<span class="chip star">★ שאלת כוכבית · ניקוד כפול</span>':''}${!inTest()&&S.luckyRes!=null?`<span class="chip star">סביבון המזל: ${LUCKTXT[S.luckyRes]}</span>`:''}${!inTest()&&S.betSet&&S.betSet.has(S.i)?'<span class="chip star">שאלת הימור</span>':''}${oq?'<span class="chip">סדרו לפי הסדר: לוחצים בטלפון לפי הסדר</span>':''}${inTest()?'<span class="chip star">שאלת מבחן</span>':`<span class="chip">${DLAB[diff(curQ())]} · ×${qMult()}</span>`}${S.hint?'<span class="chip">רמז: חצי ניקוד</span>':''}${S.ph==='q'&&S.hints==='1'&&!S.hint&&!oq?`<span class="chip">בקשות רמז ${S.votes}/${pl.length}</span>`:''}<span class="sp"></span>
+      ${rev?'':`<span class="chip">ענו ${Object.keys(S.ans).length} מתוך ${S.ph==='test'?S.tst.who.length:pl.length}</span>`}
       ${rev?'':`<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#0d1b57" stroke-width="9"/><circle id="tring" cx="50" cy="50" r="45" fill="none" stroke="#ff8a1f" stroke-width="9" stroke-dasharray="283" stroke-dashoffset="${283*(1-Math.max(0,S.start+S.dur*1000-Date.now())/(S.dur*1000))}" stroke-linecap="round"/></svg><b id="tnum">${sec}</b></div>`}</div>
       ${S.paused?'<div class="card" style="display:grid;gap:10px"><b>סרטון רמז · הטיימר עוצר בזמן הצפייה</b><div class="stage" id="hstage"></div><div class="row"><span class="sp"></span><button class="btn" id="resume">חזרה לשאלה</button></div></div>':''}
-      <h1 class="qtext">${esc(qq[1])}</h1><div class="tiles">${tiles}</div>
-      ${rev?`<div class="card expl">${esc(qq[3])}</div><div class="row"><span class="sp"></span><button class="btn" id="next">לוח התוצאות</button></div>`
+      ${inTest()?`<div class="card testb"><b class="disp" style="font-size:clamp(24px,2.8vw,40px)">שאלת מבחן ל${esc(S.tst.label)}!</b><div>${S.tst.team==null?'מוביל/ה':'מובילים'} בפער של ${S.tst.gap} נקודות, ורק ${S.tst.team==null?'הוא/היא עונה':'חברי הקבוצה עונים'}. תשובה שגויה תוריד ${S.tst.pen} נקודות.</div>${S.ph==='trev'?`<div class="big disp" style="margin-top:6px">${S.tres.pass?'עמדו במבחן! הנקודות נשמרו':`ירדו ${S.tst.pen} נקודות`}</div>`:''}</div>`:''}
+      <h1 class="qtext">${esc(qq[1])}</h1>${oq&&rev?`<div class="card"><b>הסדר הנכון:</b><ol class="ordl">${qq[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:`<div class="tiles">${tiles}</div>`}
+      ${rev&&S.ph==='rev'&&S.sb&&S.sb.length?`<p class="chip star" style="justify-self:center">רצף של 3! +500 ונר נדלק: ${S.sb.map(esc).join(', ')}</p>`:''}
+      ${rev?`<div class="card expl">${esc(qq[3])}</div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.ph==='trev'?'להמשך':'לוח התוצאות'}</button></div>`
            :`<div class="row"><span class="sp"></span><button class="btn ghost" id="rev">חשיפת התשובה</button></div>`}`;
   }
   const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...sc.map(x=>x[1]));
   const tsr=S.tscores.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]),tmx=Math.max(1,...S.tscores);
+  if(S.ph==='cert'){const w=nT()?(tsr[0]?TEAMS[tsr[0][0]]:''):(sc[0]?sc[0][0]:''),pts=nT()?(tsr[0]||[0,0])[1]:(sc[0]||[0,0])[1];
+    let hd='';try{hd=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
+    return `<div class="cert"><div class="ci"><div class="cm">${menorah(8,true)}</div><p class="disp ct">תעודת חכם חנוכה</p><p style="margin:0">מוענקת בזאת ל</p><p class="disp cn">${esc(w)}</p>
+      <p style="margin:0;max-width:34em">על בקיאות מופלאה בהלכות חנוכה, בתולדות המכבים ובחידות החג, עם ${pts} נקודות בחידון "שאלה גדולה הייתה פה".</p><p style="margin:0;opacity:.75">${esc(hd)}</p><p class="disp" style="font-size:clamp(22px,2.4vw,32px);margin:0">חג אורים שמח!</p></div></div>
+      <div class="row"><button class="btn ghost" id="certback">חזרה לפודיום</button><span class="sp"></span><button class="btn" id="again">משחק חדש</button></div>`}
   if(S.ph==='board'&&nT()){
     return top+`<h1 class="disp" style="text-align:center;font-size:clamp(32px,4vw,60px)">לוח הקבוצות</h1><div class="board">
-      ${tsr.map(([t,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar c${t}" style="width:${Math.max(22,100*v/tmx)}%">${TEAMS[t]}</div><span>${v}${S.tgain[t]?` <small class="mute">+${S.tgain[t]}</small>`:''}</span></div>`).join('')}
+      ${tsr.map(([t,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar c${t}" style="width:${Math.max(22,100*v/tmx)}%">${TEAMS[t]}</div><span>${v}${S.tgain[t]?` <small class="mute">${sgn(S.tgain[t])}</small>`:''}</span></div>`).join('')}
       <p class="mute" style="margin:8px 0 0">שחקנים מובילים: ${sc.slice(0,5).map(([n,v])=>esc(n)+' '+v).join(' · ')||'עוד אין'}</p>
       </div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.i+1>=S.list.length?'לתוצאות הסופיות':'לשאלה הבאה'}</button></div>`;
   }
   if(S.ph==='board'){
     return top+`<h1 class="disp" style="text-align:center;font-size:clamp(32px,4vw,60px)">לוח התוצאות</h1><div class="board">
-      ${sc.slice(0,8).map(([n,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar" style="width:${Math.max(18,100*v/mx)}%">${esc(n)}</div><span>${v}${S.gain[n]?` <small class="mute">+${S.gain[n]}</small>`:''}</span></div>`).join('')||'<p class="mute" style="text-align:center">אין עדיין משתתפים עם ניקוד</p>'}
+      ${sc.slice(0,8).map(([n,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar" style="width:${Math.max(18,100*v/mx)}%">${esc(n)} ${cands(S.cand&&S.cand[n])}</div><span>${v}${S.gain[n]?` <small class="mute">${sgn(S.gain[n])}</small>`:''}</span></div>`).join('')||'<p class="mute" style="text-align:center">אין עדיין משתתפים עם ניקוד</p>'}
       </div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.i+1>=S.list.length?'לתוצאות הסופיות':'לשאלה הבאה'}</button></div>`;
   }
   // end
@@ -489,20 +568,20 @@ function hostView(){
     <div class="pod"><div class="p2">${p(1)||'—'}</div><div class="p1">${p(0)||'—'}</div><div class="p3">${p(2)||'—'}</div></div>
     ${nT()&&sc[0]?`<p class="disp" style="text-align:center;font-size:clamp(22px,2.4vw,34px)">השחקן המצטיין: ${esc(sc[0][0])}, ${sc[0][1]} נקודות</p>`:''}
     <div class="board">${(nT()?[]:sc).slice(3,12).map(([n,v],k)=>`<div class="brow" style="font-size:20px"><span>${k+4}</span><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div>
-    <div class="row"><span class="sp"></span><button class="btn" id="again">משחק חדש</button></div>`;
+    <div class="row"><button class="btn" id="cert">תעודת חכם חנוכה</button><span class="sp"></span><button class="btn ghost" id="again">משחק חדש</button></div>`;
 }
 
 /* ================= PLAYER ================= */
 function host(){let h=null;for(const p of peers){const pr=pres(p);if(pr.role==='host'&&pr.h&&(!h||pr.h.ts>h.ts))h=pr.h}return h}
 function playerPeers(){const h=host();
-  if(h&&h.ph==='q'){const key=h.g+':'+h.qid;if(key!==P.lastKey){P.lastKey=key;P.my=null;P.deadline=Date.now()+h.left;
+  if(h&&(h.ph==='q'||h.ph==='test')){const key=h.g+':'+h.qid;if(key!==P.lastKey){P.lastKey=key;P.my=null;P.seq=[];P.deadline=Date.now()+h.left;
     clearInterval(P.tick);P.tick=setInterval(()=>{const e=$('#ptime');if(e)e.textContent=Math.max(0,Math.ceil((P.deadline-Date.now())/1000))},250)}}
   else clearInterval(P.tick);
   P.team=h&&h.tm&&h.ta&&Number.isInteger(h.ta[P.name])?h.ta[P.name]:null;
-  if(h&&h.ph==='q'&&h!==P.hostSig)P.deadline=h.pause?Infinity:Date.now()+h.left;
+  if(h&&(h.ph==='q'||h.ph==='test')&&h!==P.hostSig)P.deadline=h.pause?Infinity:Date.now()+h.left;
   if(h!==P.hostSig){P.hostSig=h;render()}
 }
-function answer(s){const h=host();if(!h||h.ph!=='q'||h.pause||P.my||(h.hide&&h.hide.includes(s)))return;P.my={qid:h.qid,c:s,g:h.g};
+function answer(s){const h=host();if(!h||!(h.ph==='q'||(h.ph==='test'&&(h.tw||[]).includes(P.name)))||h.pause||P.my||(typeof s==='number'&&h.hide&&h.hide.includes(s)))return;P.my={qid:h.qid,c:s,g:h.g};
   room.presence({a:{g:h.g,qid:h.qid,c:s}}).catch(()=>{});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};render()}
 function playerView(){
   if(!P.joined)return `<div class="ph"><div style="max-width:260px;margin:0 auto;width:100%">${menorah(8,true)}</div>
@@ -511,28 +590,45 @@ function playerView(){
     <input id="nm" maxlength="18" autocomplete="nickname" value="${esc(P.name)}" placeholder="למשל: סבתא רחל">
     <label for="cd"><b>קוד המשחק</b> <span class="mute small">(מופיע על המסך הגדול)</span></label>
     <input id="cd" inputmode="numeric" maxlength="6" value="${esc(GAME||URLCODE)}" placeholder="5 ספרות" style="letter-spacing:.2em;text-align:center;font-size:24px">
+    <label class="row" style="gap:10px"><input type="checkbox" id="rm" ${P.remote?'checked':''} style="width:24px;height:24px"> אני משחק מרחוק ולא רואה את המסך הגדול</label>
     <p id="jerr" class="small" style="margin:0;color:var(--gold)"></p>
     <button class="btn" type="submit">הצטרפות</button></form></div>`;
-  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span>${h&&h.tm&&P.team!=null?`<span class="chip c${P.team}">${TEAMS[P.team]}</span>`:''}<span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
+  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span>${h&&h.tm&&P.team!=null?`<span class="chip c${P.team}">${TEAMS[P.team]}</span>`:''}${h&&h.cand&&h.cand[P.name]?`<span class="chip">${cands(h.cand[P.name])}</span>`:''}<span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
   if(!h)return `<div class="ph">${me}<div class="center"><div style="width:200px">${menorah(1,true)}</div><p class="big disp">מחכים למסך הראשי…</p><p class="mute">${roomState==='ok'?`מחוברים למשחק ${esc(GAME)}. אם שום דבר לא קורה, בדקו שהקוד נכון.`:'מתחברים…'}</p></div></div>`;
   if(h.ph==='lobby')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">את/ה בפנים!</p>${h.tm?`<p style="margin:0">הקבוצה שלך (אפשר להחליף):</p><div class="tgrid" style="width:100%">${TEAMS.slice(0,h.tm).map((tn,t)=>`<button class="tbox c${t}" data-team="${t}" aria-pressed="${P.team===t}" style="${P.team===t?'outline:4px solid #fff;outline-offset:2px':''}">${tn}</button>`).join('')}</div>`:''}<p class="mute">חכו שהמנחה יתחיל. השאלה תופיע על המסך הגדול, ופה בוחרים תשובה.</p></div></div>`;
   const qq=h.cq||Q[h.qid];
   const hk=h.g+':'+h.qid,hintBox=h.ph==='q'&&h.hok?(h.hint?'<p class="chip" style="white-space:normal;justify-content:center">רמז הופעל: שתי תשובות הוסרו, והניקוד בשאלה הזאת חצי לכולם</p>':`<button class="btn ghost" id="hintv">${P.hv===hk?'ביטול בקשת הרמז':'בקשת רמז'} · ${h.hv||0}/${h.hn||0}</button><p class="mute small" style="margin:0;text-align:center">אם כולם מבקשים, מוסרות שתי תשובות שגויות והניקוד בשאלה יורד לחצי לכולם.</p>`):'';
-  if(h.ph==='q'&&h.pause)return `<div class="ph">${me}<div class="center"><p class="big disp">סרטון רמז על המסך הגדול</p><p class="mute">הטיימר עצר. תכף ממשיכים.</p></div></div>`;
+  const myScore=(h.sc&&(h.sc.find(x=>x[0]===P.name)||[0,0])[1])||0;
+  if(h.ph==='spin')return `<div class="ph">${me}<div class="center"><p class="big disp">סביבון המזל!</p><p style="font-size:22px;font-weight:700">${h.luck!=null?LUCKTXT[h.luck]:'הסביבון מסתובב…'}</p><p class="mute">נ: רגיל · ג: כפול · ה: חצי · פ: 0</p></div></div>`;
+  if(h.ph==='bet'){const mine=P.betKey===h.g+':'+h.i?P.bet:null;
+    return `<div class="ph">${me}<div class="center"><p class="big disp">שאלת הימור!</p><p style="margin:0">יש לך ${myScore} נקודות. כמה להמר? תשובה נכונה מוסיפה את ההימור, ושגויה מורידה אותו.</p>
+      <div class="tgrid" style="width:100%">${[[0,'בלי הימור'],[.25,'רבע'],[.5,'חצי'],[1,'הכול']].map(([v,l],k)=>`<button class="tbox c${k}" data-bet="${v}" style="${mine===v?'outline:4px solid #fff;outline-offset:2px':''}">${l} · ${Math.round(myScore*v)}</button>`).join('')}</div>
+      <p class="mute small">${mine!=null?'ההימור נקלט. אפשר לשנות עד שהשאלה מתחילה.':'בחרו סכום'} · הימרו ${h.bn||0}</p></div></div>`}
+  if(h.ph==='q'&&h.pause)return `<div class="ph">${me}<div class="center"><p class="big disp">סרטון רמז</p>${P.remote&&h.hvid?`<div class="stage" id="pstage" style="width:100%">${mediaHTML(h.hvid)}</div>`:''}<p class="mute">הטיימר עצר. תכף ממשיכים.</p></div></div>`;
+  if(h.ph==='vid'&&P.remote)return `<div class="ph">${me}<p class="big disp" style="margin:0">צפו בסרטון</p><div class="stage" id="stage" style="width:100%"></div><div class="cbarw" style="width:100%"><i id="cbar"></i></div><p class="cap" id="cap" style="font-size:18px;width:100%"></p></div>`;
   if(h.ph==='vid')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">צפו בסרטון על המסך הגדול</p><p class="mute">השאלה תופיע כאן מיד אחרי הסרטון.</p></div></div>`;
-  if(h.ph==='q'){
-    if(P.my&&P.my.qid===h.qid&&P.my.g===h.g)return `<div class="ph">${me}<div class="center"><div class="tile c${P.my.c}" style="width:140px;height:140px;justify-content:center;border-radius:50%"><span class="L">${LET[P.my.c]}</span></div><p class="big disp">ננעל!</p><p class="mute">מחכים לשאר המשתתפים…</p>${hintBox}</div></div>`;
-    return `<div class="ph">${me}<div class="row"><span class="mute">שאלה ${h.i+1} מתוך ${h.n} · ${DLAB[h.d]||''}${h.star?' · ★ כוכבית':''}</span><span class="sp"></span><span class="chip">נותרו <b id="ptime">${Math.max(0,Math.ceil((P.deadline-Date.now())/1000))}</b> שניות</span></div>
+  if(h.ph==='test'&&!(h.tw||[]).includes(P.name))return `<div class="ph">${me}<div class="center"><p class="big disp">שאלת מבחן ל${esc(h.tname||'')}</p><p class="mute">צפו במסך הגדול. אם התשובה שגויה, יירדו ${h.tpen|0} נקודות.</p></div></div>`;
+  if(h.ph==='trev')return `<div class="ph">${me}<div class="center"><div class="res ${h.tres&&h.tres.pass?'ok':'no'}"><div class="big disp">${h.tres&&h.tres.pass?'עמדו במבחן!':`ירדו ${h.tpen|0} נקודות`}</div><div>שאלת המבחן של ${esc(h.tname||'')}</div></div><p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
+  if(h.ph==='q'||h.ph==='test'){
+    if(P.my&&P.my.qid===h.qid&&P.my.g===h.g)return `<div class="ph">${me}<div class="center">${Array.isArray(P.my.c)?`<p class="big disp">${P.my.c.map(x=>LET[x]).join(' ← ')}</p>`:`<div class="tile c${P.my.c}" style="width:140px;height:140px;justify-content:center;border-radius:50%"><span class="L">${LET[P.my.c]}</span></div>`}<p class="big disp">ננעל!</p><p class="mute">מחכים לשאר המשתתפים…</p>${hintBox}</div></div>`;
+    return `<div class="ph">${me}<div class="row">${h.ph==='test'?`<b style="color:var(--gold)">שאלת מבחן! טעות תוריד ${h.tpen|0} נק'</b>`:`<span class="mute">שאלה ${h.i+1} מתוך ${h.n} · ${DLAB[h.d]||''}${h.star?' · ★ כוכבית':''}</span>`}<span class="sp"></span><span class="chip">נותרו <b id="ptime">${Math.max(0,Math.ceil((P.deadline-Date.now())/1000))}</b> שניות</span></div>
+      ${h.isbet&&P.betKey===h.g+':'+h.i?`<span class="chip star" style="justify-self:start">הימרת ${(h.bets||{})[P.name]||0} נק'</span>`:''}${h.luck!=null&&h.ph==='q'?`<span class="chip star" style="justify-self:start">${LUCKTXT[h.luck]}</span>`:''}
       <p style="font-weight:700;font-size:19px;margin:0">${qq?esc(qq[1]):''}</p>
-      <div class="tiles">${h.ord.map((o,s)=>`<button class="tile c${s} ${h.hide&&h.hide.includes(s)?'dim':''}" data-a="${s}" ${h.hide&&h.hide.includes(s)?'disabled':''}><span class="L">${LET[s]}</span><span>${qq?esc(qq[2][o]):''}</span></button>`).join('')}</div>${hintBox}</div>`;
+      ${h.ordq?`<p class="mute small" style="margin:0">לחצו על הפריטים לפי הסדר, מהראשון לאחרון.</p><div class="tiles">${h.ord.map((o,s)=>`<button class="tile c${s} ${P.seq.includes(s)?'dim':''}" data-o="${s}"><span class="L">${P.seq.includes(s)?P.seq.indexOf(s)+1:LET[s]}</span><span>${qq?esc(qq[2][o]):''}</span></button>`).join('')}</div><button class="btn ghost" id="oreset">התחלה מחדש</button>`
+      :`<div class="tiles">${h.ord.map((o,s)=>`<button class="tile c${s} ${h.hide&&h.hide.includes(s)?'dim':''}" data-a="${s}" ${h.hide&&h.hide.includes(s)?'disabled':''}><span class="L">${LET[s]}</span><span>${qq?esc(qq[2][o]):''}</span></button>`).join('')}</div>`}${hintBox}</div>`;
   }
   const rank=h.sc?h.sc.findIndex(x=>x[0]===P.name)+1:0;
-  if(h.ph==='rev'){const g=h.gain?h.gain[P.name]:0;const picked=h.pick?h.pick[P.name]:undefined;const ok=picked!==undefined&&picked===h.cor;
-    return `<div class="ph">${me}<div class="center"><div class="res ${ok?'ok':'no'}"><div class="big disp">${ok?'נכון!':picked===undefined?'לא נבחרה תשובה':'לא הפעם'}</div><div>${ok?`+${g} נקודות`:`התשובה הנכונה: ${LET[h.cor]??''}, ${qq?esc(qq[2][0]):''}`}</div></div>
+  if(h.ph==='rev'){const g=h.gain?h.gain[P.name]|0:0;const picked=h.pick?h.pick[P.name]:undefined;const ok=!!(h.okm&&h.okm[P.name]);
+    const right=h.ordq?(qq?qq[2].map(esc).join(' ← '):''):`${LET[h.cor]??''}, ${qq?esc(qq[2][0]):''}`;
+    return `<div class="ph">${me}<div class="center"><div class="res ${ok?'ok':'no'}"><div class="big disp">${ok?'נכון!':picked===undefined?'לא נבחרה תשובה':'לא הפעם'}</div><div>${ok?`${sgn(g)} נקודות`:`${h.ordq?'הסדר הנכון':'התשובה הנכונה'}: ${right}${g?` (${sgn(g)})`:''}`}</div></div>
+      ${(h.sb||[]).includes(P.name)?'<p class="chip star">רצף של 3! +500 ונר נדלק</p>':''}${P.remote&&qq&&qq[3]?`<p class="card small" style="text-align:start;margin:0">${esc(qq[3])}</p>`:''}
       ${h.tm&&h.tg&&P.team!=null?`<p style="margin:0">הקבוצה שלך קיבלה +${h.tg[P.team]|0}</p>`:''}${rank?`<p class="big disp">מקום ${rank}</p>`:''}<p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
   }
-  if(h.ph==='board')return `<div class="ph">${me}<div class="center"><p class="big disp">${rank?`את/ה במקום ${rank}`:'לוח התוצאות'}</p><p class="mute">השאלה הבאה תכף מגיעה…</p></div></div>`;
-  return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">${h.tm&&h.ts&&P.team!=null?(()=>{const r=h.ts.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===P.team)+1;return r===1?`${TEAMS[P.team]} ניצחו!`:`${TEAMS[P.team]} במקום ${r}`})():rank===1?'ניצחת!':rank?`סיימת במקום ${rank}`:'החידון הסתיים'}</p><p class="mute">חג אורים שמח!</p></div></div>`;
+  const top5=h.tm&&h.ts?h.ts.map((v,t)=>[TEAMS[t],v]).sort((a,b)=>b[1]-a[1]):(h.sc||[]).slice(0,5);
+  const lst=`<div class="card" style="width:100%;display:grid;gap:4px">${top5.map(([n,v],k)=>`<div class="row"><b>${k+1}.</b><span class="sp">${esc(n)}</span><b>${v}</b></div>`).join('')}</div>`;
+  if(h.ph==='board')return `<div class="ph">${me}<div class="center"><p class="big disp">${rank?`את/ה במקום ${rank}`:'לוח התוצאות'}</p>${lst}<p class="mute">השאלה הבאה תכף מגיעה…</p></div></div>`;
+  if(h.ph==='cert'){const win=h.win&&(h.win===P.name||(h.tm&&P.team!=null&&h.win===TEAMS[P.team]));return `<div class="ph">${me}<div class="center"><div style="width:200px">${menorah(8,true)}</div><p class="big disp">${win?'זכית בתעודת חכם חנוכה!':`תעודת חכם חנוכה ל${esc(h.win||'')}`}</p><p class="mute">התעודה מוצגת על המסך הגדול.</p></div></div>`}
+  return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">${h.tm&&h.ts&&P.team!=null?(()=>{const r=h.ts.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===P.team)+1;return r===1?`${TEAMS[P.team]} ניצחו!`:`${TEAMS[P.team]} במקום ${r}`})():rank===1?'ניצחת!':rank?`סיימת במקום ${rank}`:'החידון הסתיים'}</p>${lst}<p class="mute">חג אורים שמח!</p></div></div>`;
 }
 
 /* ================= HOME / RENDER ================= */
@@ -542,7 +638,7 @@ function homeView(){
     <div class="choose"><button class="btn" id="asHost"><b>אני המסך הראשי</b><span>מחשב או טלוויזיה, מנהל את המשחק</span></button>
     <button class="btn ghost" id="asPlayer"><b>אני משתתף</b><span>עונים מהטלפון, עם קוד משחק</span></button></div></div>
     <div class="pic">${menorah(8,true)}</div></div>
-    <p class="foot">התשובות מסומנות באותיות הסביבון נ ג ה פ. ניקוד: 500 עד 1000 נקודות לתשובה נכונה לפי המהירות, כפול 1.5 בשאלה בינונית, כפול 2 בקשה, ועוד כפול 2 בשאלת כוכבית. רמז מוריד את הניקוד לחצי.</p>`;
+    <p class="foot">התשובות מסומנות באותיות הסביבון נ ג ה פ. ניקוד: 500 עד 1000 נקודות לתשובה נכונה לפי המהירות, כפול 1.5 בשאלה בינונית, כפול 2 בקשה, ועוד כפול 2 בשאלת כוכבית. רמז מוריד את הניקוד לחצי. מי שבורח בפער גדול מקבל שאלת מבחן, וטעות בה מורידה לו חצי מהפער. 3 תשובות נכונות ברצף: בונוס 500 ונר נדלק. במשחק יש גם סביבון המזל, שאלות הימור ושאלות סידור.</p>`;
 }
 const ed=$('#ed');
 function loadCustom(){const a=store.get('custom',[]);return Array.isArray(a)?a.filter(c=>Array.isArray(c)&&c.length>=5&&Array.isArray(c[2])&&c[2].length===4):[]}
@@ -556,12 +652,13 @@ ed.addEventListener('submit',e=>{e.preventDefault();const v=id=>$('#'+id).value.
 ed.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const L=loadCustom();L.splice(+b.dataset.del,1);store.set('custom',L);drawEd()});
 let lastHTML='';
 function render(soft){
-  if(soft&&role==='host'&&S.paused)return;
+  if(soft&&role==='host'&&(S.paused||S.ph==='spin'||S.ph==='vid'))return;
   const html=role==='host'?hostView():role==='player'?playerView():homeView();
   if(soft&&html===lastHTML)return;
   // keep typed name while re-rendering the join form
   const nm=$('#nm');if(nm)P.name=nm.value;const cdi=$('#cd');const cdv=cdi?cdi.value:null;
   lastHTML=html;app.innerHTML=html;
+  if(role==='player'&&P.remote){const h=host();const st=$('#stage');if(h&&h.ph==='vid'&&st&&!st.innerHTML){const v=h.cv||(Q[h.qid]&&Q[h.qid][4]);if(v)playClip(v)}const ps=$('#pstage');if(ps&&h&&h.hvid)wireVideo(ps,h.hvid)}
   const se=role==='host'&&S.ph==='lobby';if(ed.hidden===se){ed.hidden=!se;if(se)drawEd()}
   if(role==='player'&&!P.joined){const n=$('#nm');if(n){n.value=P.name}const c2=$('#cd');if(c2&&cdv!==null)c2.value=cdv}
 }
@@ -571,29 +668,36 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(id==='asHost'){role='host';S.ph='lobby';connect(String(10000+Math.floor(Math.random()*90000)));pushHost();return}
   if(id==='asPlayer'){role='player';render();return}
   if(id==='go'){startGame();return}
-  if(id==='rev'){reveal();return}
+  if(id==='rev'){S.ph==='test'?revealTest():reveal();return}
   if(id==='toq'){runQ();return}
   if(id==='replay'){const qq=Q[S.list[S.i]];if(qq&&qq[4])playClip(qq[4]);return}
   if(id==='next'){nextStep();return}
   if(id==='again'){toLobby();return}
   if(id==='mute'){muted=!muted;store.set('mute',muted);render();if(S.ph==='vid')playClip(Q[S.list[S.i]][4]);return}
   if(id==='fs'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){};return}
-  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level'].includes(k)?v:(v==='all'?'all':+v);store.set(k,S[k]);render();if(role==='host')pushHost();return}
+  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test'].includes(k)?v:(v==='all'?'all':+v);store.set(k,S[k]);render();if(role==='host')pushHost();return}
   if(t.dataset.a!==undefined){answer(+t.dataset.a);return}
   if(id==='resume'){resume();return}
+  if(id==='afterspin'){if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}return}
+  if(id==='afterbet'){if(S.ph==='bet')nextPre();return}
+  if(id==='cert'){S.ph='cert';render();pushHost();return}
+  if(id==='certback'){S.ph='end';render();pushHost();return}
+  if(t.dataset.bet!==undefined){const h=host();if(!h||!room)return;P.bet=+t.dataset.bet;P.betKey=h.g+':'+h.i;room.presence({bet:{g:h.g,i:h.i,v:P.bet}}).catch(()=>{});render();return}
+  if(t.dataset.o!==undefined){const s2=+t.dataset.o;if(!P.seq.includes(s2))P.seq.push(s2);if(P.seq.length===4){answer(P.seq.slice())}else render();return}
+  if(id==='oreset'){P.seq=[];render();return}
   if(id==='hintv'){const h=host();if(!h||!room)return;const k=h.g+':'+h.qid;P.hv=P.hv===k?null:k;room.presence({hv:P.hv}).catch(()=>{});render();return}
   if(t.dataset.team!==undefined){P.team=+t.dataset.team;if(room)room.presence({team:P.team}).catch(()=>{});render();return}
 });
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='jf')return;
   const n=cleanName($('#nm').value);const code=($('#cd').value||'').replace(/\D/g,'');
   if(!n||code.length<4){$('#jerr').textContent='צריך להקליד שם וקוד משחק';return}
-  P.name=n;store.set('name',n);P.joined=true;connect(code);
+  P.name=n;store.set('name',n);P.remote=!!($('#rm')&&$('#rm').checked);store.set('remote',P.remote);P.joined=true;connect(code);
   room.presence({role:'p',name:n,a:null});render();
   setTimeout(()=>{const taken=new Set();for(const p of peers){const pr=pres(p);if(pr.role==='p'&&!p.sameTab&&pr.name&&(pr.name!==P.name||p.peer<MYID))taken.add(pr.name)}
     if(taken.has(P.name)){let k=2;while(taken.has(n+' '+k))k++;P.name=n+' '+k;room.presence({name:P.name});render()}},2500);
 });
 document.addEventListener('keydown',e=>{if(role!=='host'||e.target.tagName==='INPUT')return;
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='vid')runQ();else if(S.ph==='q')reveal();else if(S.ph==='rev'||S.ph==='board')nextStep()}});
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='vid')runQ();else if(S.ph==='q')reveal();else if(S.ph==='test')revealTest();else if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}else if(S.ph==='bet')nextPre();else if(['rev','board','trev'].includes(S.ph))nextStep()}});
 if(URLCODE){role='player'}
 render();
 }
