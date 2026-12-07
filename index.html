@@ -89,11 +89,31 @@ input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2p
 .qr{width:clamp(150px,17vw,240px);background:#fff;border-radius:16px;padding:6px}.qr svg{display:block;width:100%;height:auto}
 .code{font-family:"Suez One";font-size:clamp(48px,7vw,104px);letter-spacing:.12em;line-height:1;color:var(--gold);direction:ltr;text-align:right}
 @media(max-width:600px){.join{grid-template-columns:1fr}}
+.stage{width:min(100%,96vh);aspect-ratio:16/9;margin:0 auto;border-radius:20px;overflow:hidden;background:#091240;box-shadow:0 20px 60px rgba(0,0,0,.35)}.stage svg{display:block;width:100%;height:100%}
+.stage .hid{opacity:0;transition:opacity .7s}.stage .hid.on{opacity:1}
+.cbarw{width:min(100%,96vh);margin:0 auto;height:6px;border-radius:3px;background:#0d1b57;overflow:hidden}.cbarw i{display:block;height:100%;width:0;background:var(--fl)}
+.cap{width:min(100%,96vh);margin:0 auto;text-align:center;font-size:clamp(20px,2.3vw,34px);font-weight:700;min-height:2.6em;text-wrap:balance}
+.pulse{animation:pl 1s ease-in-out infinite alternate}@keyframes pl{to{transform:scale(1.08)}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.tbox{border-radius:16px;padding:12px 16px;font-size:clamp(16px,1.6vw,22px);color:#fff;text-align:start}.tbox.c3{color:#2a1d00}
+.bar.c0{background:var(--t0);color:#fff}.bar.c1{background:var(--t1);color:#fff}.bar.c2{background:var(--t2);color:#fff}.bar.c3{background:var(--t3)}
+.chip.star{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+select{font:inherit;font-size:16px;padding:10px;border-radius:12px;background:#0d1b57;color:var(--ink);border:2px solid #3a55c4}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .foot{font-size:13px;color:var(--mute);text-align:center}
 </style>
 </head>
 <body>
 <div id="app" class="wrap"><p>טוען…</p></div>
+<div id="ed" class="wrap" hidden style="min-height:0;padding-top:0"><details class="card"><summary><b>הוספת שאלות סרטון משלכם</b><span class="mute small">יוטיוב או קובץ וידאו, למשל מהידברות, ערוץ מאיר, בשבע או בר־אילן. צפו בסרטון לפני שמוסיפים, כדי לוודא שהוא מתאים.</span></summary>
+<form id="edf" style="display:grid;gap:10px;margin-top:12px">
+<input id="e_u" placeholder="קישור לסרטון השאלה (YouTube או קובץ mp4)" dir="ltr">
+<div class="row"><label>מהשנייה <input id="e_s" type="number" min="0" value="0" style="width:100px"></label><label>עד השנייה <input id="e_t" type="number" min="0" placeholder="סוף" style="width:100px"></label><label>רמה <select id="e_d"><option value="1">קלה</option><option value="2" selected>בינונית</option><option value="3">קשה</option></select></label></div>
+<input id="e_q" placeholder="השאלה"><input id="e_a0" placeholder="התשובה הנכונה"><input id="e_a1" placeholder="תשובה שגויה 1"><input id="e_a2" placeholder="תשובה שגויה 2"><input id="e_a3" placeholder="תשובה שגויה 3">
+<input id="e_e" placeholder="הסבר שיוצג אחרי התשובה (לא חובה)">
+<input id="e_h" placeholder="סרטון רמז (לא חובה): קישור שיוצג כשכולם מבקשים רמז" dir="ltr">
+<div class="row"><label>רמז מהשנייה <input id="e_hs" type="number" min="0" value="0" style="width:100px"></label><label>עד השנייה <input id="e_ht" type="number" min="0" placeholder="סוף" style="width:100px"></label></div>
+<p id="e_err" class="small" style="color:var(--gold);margin:0" role="status"></p>
+<button class="btn" type="submit">שמירת השאלה</button></form><div id="e_list"></div></details></div>
 <script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -124,6 +144,21 @@ const Q=[
 ['h',`איזה מאכל נוהגים לאכול בחנוכה זכר למעשה יהודית?`,[`מאכלי חלב`,`דגים`,`תפוח בדבש`,`מצה`],`הרמ"א מביא מנהג לאכול מאכלי חלב, כי הנס נעשה על ידי חלב שהאכילה יהודית את האויב (רמ"א תרע, ב).`],
 ['h',`באיזה חודש מסתיימת חנוכה?`,[`טבת`,`כסלו`,`שבט`,`חשוון`],`חנוכה מתחילה בכ"ה בכסלו ומסתיימת בב' או בג' בטבת, לפי אורך חודש כסלו באותה שנה.`],
 ['h',`על הסביבון בארץ כתוב נ ג ה פ. איזו אות באה במקום פ בחוץ לארץ?`,[`ש`,`ת`,`ח`,`ב`],`בארץ: "נס גדול היה פה". בחוץ לארץ: "נס גדול היה שם".`],
+['r',`תשבץ הגיון: "יש לו ארבע פנים, אבל הוא עומד על רגל אחת"`,[`סביבון`,`חנוכייה`,`סופגנייה`,`מטבע`],`לסביבון ארבע דפנות, על כל אחת אות, והוא מסתובב על חוד אחד.`],
+['r',`תשבץ הגיון: "הוא לא שוקע בערב, הוא דווקא מדליק" (3)`,[`שמש`,`נר`,`ירח`,`פך`],`השמש בחנוכייה הוא הנר שממנו מדליקים את שאר הנרות.`],
+['r',`תשבץ הגיון: "ספוג שאוהב לשחות בשמן"`,[`סופגנייה`,`לביבה`,`פנקייק`,`בייגלה`],`השם "סופגנייה" קשור למילה ספוג: בצק רך וספוגי שמטוגן בשמן.`],
+['r',`חידה: "כסף שאפשר לאכול, ואפילו נמס בכיס"`,[`מטבעות שוקולד`,`דמי כיס`,`שטר מקופל`,`קופת חיסכון`],`נהוג לתת לילדים "דמי חנוכה", וכיום גם מטבעות שוקולד עטופים בנייר זהב.`],
+['r',`תשבץ הגיון: "משפחת לוחמים שאולי נקראה על שם פטיש"`,[`המכבים`,`החסידים`,`הצדוקים`,`הפרושים`],`לפי אחד ההסברים, "מכבי" בא מהמילה "מקבת", פטיש, בגלל עוצמתו של יהודה. הסבר אחר: ראשי תיבות של "מי כמוכה באלים ה'".`],
+['r',`חידה: "אצלנו היה פה, ואצלם היה שם". מי הם?`,[`יהודי חוץ לארץ`,`יהודי ירושלים`,`בית שמאי`,`היוונים`],`על הסביבון בארץ ישראל כתוב פ (פה), ובחוץ לארץ ש (שם).`],
+['r',`תשבץ הגיון: "יש לה לב בשם, ותפוח אדמה בבטן"`,[`לביבה`,`סופגנייה`,`חלה`,`עוגה`],`בלביבה יש "לב". הלביבות הנפוצות עשויות מתפוחי אדמה ומטוגנות בשמן.`],
+['r',`חידה: "חנו" ועוד "כה" שווה…`,[`חנוכה`,`חניכה`,`חנוכייה`,`חן וכבוד`],`לפי אחד ההסברים "חנוכה" היא "חנו כ"ה": בכ"ה בכסלו חנו מאויביהם (טור או"ח תרע).`],
+['r',`חידה: "על העץ הוא ירוק, בפך הוא טהור, ובחנוכייה הוא הכי מהודר"`,[`שמן זית`,`שעווה`,`פתיל`,`שמן קנולה`],`זיתים גדלים על העץ, ומצווה מן המובחר להדליק בשמן זית (רמ"א תרעג, א).`],
+['r',`חידת גימטריה: נ + ג + ה + ש שווה בגימטריה למילה…`,[`משיח (358)`,`חנוכה (89)`,`מכבי (72)`,`שמונה (401)`],`נ=50, ג=3, ה=5, ש=300, ביחד 358. גם משיח: מ=40, ש=300, י=10, ח=8, ביחד 358.`],
+['r',`תשבץ הגיון: "שמונה ימים אומרים אותו שלם, ובראש חודש רגיל רק חצי ממנו"`,[`הלל`,`קדיש`,`תחנון`,`יזכור`],`בחנוכה גומרים את ההלל כל שמונת הימים, ובראש חודש אומרים "חצי הלל".`],
+['r',`תשבץ הגיון: "חודש שבתוכו מסתתר כיסא"`,[`כסלו`,`טבת`,`שבט`,`אדר`],`בכסלו יש "כס", כיסא. חנוכה מתחילה בכ"ה בכסלו.`],
+['r',`חידה: "הגבינה שלה הצילה עיר שלמה". מי היא?`,[`יהודית`,`חנה`,`אסתר`,`דבורה`],`לפי המסורת, יהודית האכילה את הולופרנס גבינה מלוחה ויין עד שנרדם, וכך הצילה את עירה. מכאן מנהג מאכלי החלב בחנוכה.`],
+['r',`תשבץ הגיון: "נפל על אלעזר, אבל אלעזר הוא שהפיל אותו" (3)`,[`פיל`,`סוס`,`גמל`,`דוב`],`בקרב בית זכריה דקר אלעזר בן מתתיהו פיל מלחמה, והפיל נפל עליו (מקבים א, פרק ו).`],
+['r',`חידת חשבון: כמה נרות מדליקים בסך הכול בכל ימי חנוכה, בלי השמש?`,[`36`,`44`,`64`,`8`],`1+2+3+4+5+6+7+8 = 36. עם השמש, שמדליקים בכל לילה, יוצא 44.`],
 ['s',`מי היה המלך שגזר את הגזירות על היהודים?`,[`אנטיוכוס הרביעי אפיפנס`,`אלכסנדר מוקדון`,`תלמי השני`,`הורדוס`],`אנטיוכוס הרביעי, שכינה את עצמו "אפיפנס" (האל הנגלה), גזר את הגזירות בשנת 167 לפנה"ס (ספר מקבים א, פרק א).`],
 ['s',`באיזה מקום פרץ מרד החשמונאים?`,[`מודיעין`,`בית לחם`,`חברון`,`יבנה`],`מתתיהו הכהן ובניו גרו במודיעין, ושם התחיל המרד (מקבים א, פרק ב).`],
 ['s',`מה עשה מתתיהו כשפקיד המלך בא למודיעין?`,[`הרג את היהודי שבא להקריב לאלילים ואת הפקיד`,`הקריב קורבן כדי להטעות אותו`,`ברח בלי להילחם`,`כתב מכתב למלך`],`מתתיהו סירב להקריב, הרג את היהודי שניגש להקריב ואת שליח המלך, וקרא "כל המקנא לתורה יבוא אחריי" (מקבים א, פרק ב).`],
@@ -152,6 +187,119 @@ const Q=[
 const LET=['נ','ג','ה','פ'];
 const $=s=>document.querySelector(s);
 const app=$('#app');
+/* ---- video clips: original animated scenes, 30-35 seconds each ---- */
+const VQ=[
+['h',`האם סדר ההדלקה בסרטון נכון, לפי השולחן ערוך?`,[`לא, צריך להתחיל בנר השמאלי, שנוסף הלילה`,`כן, תמיד מתחילים מהנר הימני`,`כן, סדר ההדלקה לא משנה`,`לא, צריך להדליק את השמש אחרון`],`מניחים את הנרות מימין לשמאל, אבל מתחילים להדליק בנר שנוסף באותו לילה, השמאלי (שו"ע תרעו, ה). בסרטון התחילו מהנר הימני.`,'light'],
+['h',`מה לא נכון במיקום החנוכייה בסרטון?`,[`היא צריכה להיות בצד שמאל של הפתח, מול המזוזה`,`היא צריכה להיות מעל המשקוף`,`היא צריכה להיות רק בתוך הבית`,`הכול נכון, מניחים אותה ליד המזוזה`],`"מצווה להניחה בטפח הסמוך לפתח משמאל, כדי שתהא מזוזה מימין ונר חנוכה משמאל" (שבת כב ע"א). בסרטון החנוכייה הונחה מימין, ליד המזוזה.`,'door'],
+['h',`הסביבון נפל על ג. לפי כללי המשחק המקובלים, מה יואב עושה?`,[`לוקח את כל הקופה`,`לוקח חצי מהקופה`,`לא לוקח כלום`,`מוסיף מטבע לקופה`],`לפי הכללים העממיים, שמקורם ביידיש: נ (נישט) כלום, ג (גאנץ) הכול, ה (האלב) חצי, פ או ש (שטעל) מוסיפים לקופה.`,'dreidel'],
+['s',`כמה נרות דלקו במנורת המקדש שבסרטון?`,[`שבעה`,`תשעה`,`שמונה`,`שישה`],`מנורת המקדש הייתה בת שבעה נרות: קנה מרכזי ושישה קנים מצדדיו (שמות כה). החנוכייה, זכר לנס, יש בה שמונה נרות ועוד שמש.`,'temple'],
+['h',`מה לא בסדר בסדר ההדלקה בסרטון?`,[`צריך להדליק נרות חנוכה לפני נרות שבת`,`בשבת מדליקים חנוכה רק במוצאי שבת`,`אסור להניח חנוכייה ליד חלון`,`הכול בסדר, זה הסדר הנכון`],`בערב שבת מדליקים קודם נרות חנוכה ואחר כך נרות שבת, כי בהדלקת נרות שבת מקבלים את השבת (שו"ע תרעט, א). בסרטון הדליקו קודם את נרות השבת.`,'shabbat']
+];
+const FL=(id,x,y,s=1)=>`<g id="${id}" class="hid"><g class="fl" style="transform-box:fill-box"><path d="M${x} ${y-48*s}c${15*s} ${18*s} ${17*s} ${30*s} 0 ${42*s}c${-17*s} ${-12*s} ${-15*s} ${-24*s} 0 ${-42*s}z" fill="#ff8a1f"/><path d="M${x} ${y-30*s}c${7*s} ${9*s} ${8*s} ${15*s} 0 ${21*s}c${-8*s} ${-6*s} ${-7*s} ${-12*s} 0 ${-21*s}z" fill="#ffd166"/></g></g>`;
+function men9(p,shown){let g='';const xs=[-330,-245,-160,-75,75,160,245,330];
+  const cnd=(i,x,y)=>`<g id="${p}c${i}" class="hid${shown.includes(i)?' on':''}"><rect x="${x-11}" y="${y-70}" width="22" height="70" rx="4" fill="#f6f4ee"/></g>`+FL(p+'f'+i,x,y-72);
+  xs.forEach((x,i)=>{g+=`<path d="M${x} -150 Q${x} -40 0 -40" fill="none" stroke="#ffd166" stroke-width="12"/><rect x="${x-26}" y="-160" width="52" height="12" rx="4" fill="#ffd166"/>`+cnd(i,x,-160)});
+  g+=`<path d="M0 -40 V-230" stroke="#ffd166" stroke-width="14"/><rect x="-26" y="-240" width="52" height="12" rx="4" fill="#ffd166"/>`+cnd(8,0,-240);
+  return g+`<path d="M-90 40 L0 -40 L90 40z" fill="#e0a93a"/><path d="M0 -40 L90 40 H40z" fill="#b98422"/><rect x="-110" y="34" width="220" height="16" rx="6" fill="#b98422"/>`}
+function men7(){let g='';[-300,-200,-100,0,100,200,300].forEach((x,i)=>{if(x)g+=`<path d="M${x} -200 Q${x} -60 0 -60" fill="none" stroke="#ffd166" stroke-width="14"/>`;g+=`<ellipse cx="${x}" cy="-205" rx="30" ry="12" fill="#ffd166"/>`+FL('tf'+i,x,-214)});
+  return g+`<path d="M0 -200 V40" stroke="#ffd166" stroke-width="16"/><path d="M-90 70 L0 20 L90 70z" fill="#e0a93a"/>`}
+const stars=()=>[[380,140],[520,210],[700,120],[930,190],[1100,130],[1230,230],[460,330],[1180,360]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" opacity=".8"/>`).join('');
+const C=(svg)=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`;
+const on=id=>{const e=document.getElementById(id);if(e)e.classList.add('on')};
+const mv=(id,x,y)=>{const e=document.getElementById(id);if(e)e.style.transform=`translate(${x}px,${y}px)`};
+const CLIPS={
+light:{len:33000,svg:C(`<rect width="1600" height="900" fill="#1a2a78"/><rect x="300" y="70" width="1000" height="540" fill="#081038" stroke="#3a55c4" stroke-width="16"/>${stars()}<circle cx="1180" cy="170" r="46" fill="#f6f4ee"/><circle cx="1200" cy="155" r="44" fill="#081038"/>
+  <line x1="800" y1="70" x2="800" y2="610" stroke="#3a55c4" stroke-width="10"/><rect x="250" y="600" width="1100" height="44" rx="8" fill="#b98422"/><rect x="0" y="644" width="1600" height="256" fill="#13206a"/>
+  <g transform="translate(800 586)">${men9('a',[])}</g>
+  <g id="match" class="hid" style="transition:transform .7s,opacity .4s;transform:translate(1450px,700px)"><rect x="-4" y="0" width="8" height="90" fill="#e8d3a8"/>${FL('mf',0,-2,.7).replace('class="hid"','class="hid on"')}</g>`),
+ steps:[[0,'ערב רביעי של חנוכה. השמש שקעה, והמשפחה מתאספת ליד החלון.'],[4500,'קודם כול מכינים את הנרות. כמה נרות צריך הלילה?'],
+  [7500,'נר ראשון… שני… שלישי… רביעי.'],[7800,()=>on('ac7')],[8700,()=>on('ac6')],[9600,()=>on('ac5')],[10500,()=>on('ac4')],
+  [12000,'ועוד נר מיוחד: השמש, שממנו מדליקים את שאר הנרות.'],[12600,()=>on('ac8')],
+  [15500,'מדליקים את השמש.'],[15500,()=>{on('match');mv('match',800,262)}],[16600,()=>on('af8')],
+  [18500,'מברכים: "להדליק נר חנוכה" ו"שעשה ניסים לאבותינו".'],
+  [23000,'ועכשיו מדליקים, נר אחרי נר…'],[23400,()=>mv('match',1130,342)],[24200,()=>on('af7')],[25000,()=>mv('match',1045,342)],[25800,()=>on('af6')],[26600,()=>mv('match',960,342)],[27400,()=>on('af5')],[28200,()=>mv('match',875,342)],[29000,()=>on('af4')],
+  [29800,()=>mv('match',1450,700)],[30000,'"הנרות הללו אנו מדליקים…" חג שמח! שימו לב לסדר ההדלקה.']]},
+door:{len:32000,svg:C(`<rect width="1600" height="900" fill="#0b1650"/>${stars()}<rect x="120" y="150" width="1360" height="680" fill="#c9b48a"/>
+  ${[0,1,2,3,4,5,6,7,8,9].map(r=>`<line x1="120" y1="${190+r*64}" x2="1480" y2="${190+r*64}" stroke="#a8946c" stroke-width="3"/>`).join('')}
+  <path d="M90 160 L800 40 L1510 160z" fill="#8a3b2a"/><rect x="230" y="300" width="230" height="200" fill="#ffd98a" stroke="#6b5a3a" stroke-width="12"/><rect x="1140" y="300" width="230" height="200" fill="#ffd98a" stroke="#6b5a3a" stroke-width="12"/>
+  <rect x="640" y="230" width="320" height="600" fill="#3b2412"/><rect x="660" y="250" width="280" height="580" fill="#5a3618"/><circle cx="690" cy="560" r="12" fill="#ffd166"/>
+  <rect x="605" y="200" width="35" height="630" fill="#e8dcc0"/><rect x="960" y="200" width="35" height="630" fill="#e8dcc0"/><rect x="605" y="190" width="390" height="40" fill="#e8dcc0"/>
+  <g id="mez"><rect x="968" y="380" width="18" height="80" rx="4" fill="#ffd166" transform="rotate(-18 977 420)"/><circle cx="977" cy="420" r="0" fill="none" stroke="#ff8a1f" stroke-width="6" id="mezr" style="transition:r .6s"/></g>
+  <rect x="0" y="830" width="1600" height="70" fill="#2b3a6e"/><path d="M800 895 V850 M778 868 L800 846 L822 868" stroke="#f6f4ee" stroke-width="8" fill="none"/>
+  <g id="ch" style="transition:transform 2.5s ease-out;transform:translate(700px,0px)"><rect x="1080" y="770" width="140" height="60" fill="#6b4a2a"/><g transform="translate(1150 748) scale(.45)">${men9('d',[5,6,7,8])}</g></g>`),
+ steps:[[0,'זה הבית של משפחת כהן. הלילה השלישי של חנוכה, ומניחים את החנוכייה בחוץ, ליד הפתח.'],
+  [5000,'הנה המזוזה, על המזוזה הימנית של מי שנכנס לבית.'],[5300,()=>{const r=document.getElementById('mezr');if(r)r.setAttribute('r','60')}],[8500,()=>{const r=document.getElementById('mezr');if(r)r.setAttribute('r','0')}],
+  [9500,'הגמרא אומרת: מצווה להניחה בטפח הסמוך לפתח.'],
+  [14000,'סבא מביא את החנוכייה…'],[14300,()=>mv('ch',0,0)],
+  [18000,'מניחים אותה נמוך, למטה מעשרה טפחים, כדי שיראו אותה טוב.'],
+  [22000,'ומדליקים את השמש ואת שלושת הנרות.'],[22400,()=>on('df8')],[23400,()=>on('df5')],[24200,()=>on('df6')],[25000,()=>on('df7')],
+  [26500,'פרסומי ניסא: כל מי שעובר ברחוב רואה את האור. האם החנוכייה במקום הנכון?']]},
+dreidel:{len:29000,svg:C(`<rect width="1600" height="900" fill="#1a2a78"/><ellipse cx="800" cy="760" rx="760" ry="200" fill="#7a4a1f"/><ellipse cx="800" cy="740" rx="740" ry="180" fill="#8f5a28"/>
+  <g id="pot" class="hid">${[[1150,640],[1190,650],[1170,620],[1215,628],[1135,615],[1200,600],[1160,595],[1230,600],[1180,575],[1145,585]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="13" fill="#e0a93a" stroke="#b98422" stroke-width="4"/>`).join('')}<text x="1180" y="720" fill="#ffd166" font-size="40" text-anchor="middle" font-family="Rubik" font-weight="700">קופה: 10</text></g>
+  <g id="lets" class="hid">${['נ','ג','ה','פ'].map((l,i)=>`<circle cx="${560+i*160}" cy="150" r="58" fill="${['#0fa3a0','#f2711c','#d63a6e','#e8b10e'][i]}"/><text x="${560+i*160}" y="176" text-anchor="middle" font-size="72" fill="#fff" font-family="Suez One">${l}</text>`).join('')}</g>
+  <ellipse cx="600" cy="705" rx="120" ry="18" fill="#5a3618" opacity=".6"/>
+  <g id="dr" transform="translate(600 560)"><rect x="-14" y="-235" width="28" height="80" rx="8" fill="#e0a93a"/><rect x="-110" y="-165" width="220" height="190" rx="16" fill="#0fa3a0"/><path d="M-110 20 L0 140 L110 20z" fill="#0b7f7c"/>
+  <g id="face"><text id="fl" x="0" y="-10" text-anchor="middle" font-size="150" fill="#fff" font-family="Suez One">נ</text></g></g>`),
+ steps:[[0,'משחקים בסביבון! בקופה יש עשרה מטבעות שוקולד.'],[400,()=>on('pot')],
+  [5000,'על כל צד של הסביבון יש אות: נ, ג, ה, פ.'],[5300,()=>on('lets')],
+  [10000,'"נס גדול היה פה." עכשיו תורו של יואב לסובב…'],
+  [14000,'סביבון, סוב סוב סוב…'],[14000,()=>spin()],
+  [21000,'נפל על… ג!'],[25000,'מה יואב עושה עכשיו?']]},
+temple:{len:34000,svg:C(`<rect width="1600" height="900" fill="#2a1f4a"/><rect x="0" y="720" width="1600" height="180" fill="#1b1433"/>
+  ${[160,420,1180,1440].map(x=>`<rect x="${x-40}" y="80" width="80" height="640" fill="#c9b37e"/><rect x="${x-60}" y="60" width="120" height="30" fill="#e0cc98"/>`).join('')}
+  <rect x="0" y="40" width="1600" height="30" fill="#e0cc98"/>
+  <g id="dust" class="hid on">${[[600,700],[700,710],[880,705],[1000,712]].map(([x,y])=>`<path d="M${x-40} ${y} l30 -40 l30 25 l25 -30 l30 45z" fill="#6b5a7a"/>`).join('')}</g>
+  <g id="jug" class="hid"><path d="M1240 700 q-70 -10 -70 -90 q0 -70 50 -100 v-40 h60 v40 q50 30 50 100 q0 80 -70 90z" fill="#c98a4b"/><rect x="1210" y="450" width="80" height="22" rx="6" fill="#a86d35"/><circle cx="1250" cy="461" r="20" fill="#e5484d"/><text x="1250" y="620" text-anchor="middle" font-size="30" fill="#5a3618" font-family="Rubik" font-weight="700">שמן</text></g>
+  <g id="m7" class="hid" transform="translate(720 650)">${men7()}</g>
+  <g id="day" class="hid"><text id="dayt" x="1250" y="250" text-anchor="middle" font-size="90" fill="#ffd166" font-family="Suez One">יום 1</text></g>`),
+ steps:[[0,'ירושלים, כ"ה בכסלו. המכבים נכנסים לבית המקדש אחרי הניצחון.'],
+  [5000,'המקדש מלא הריסות: היוונים הכניסו בו פסלים וטימאו את השמנים.'],
+  [10000,'מחפשים בכל פינה… ומוצאים פך שמן אחד, חתום בחותם הכהן הגדול!'],[10500,()=>on('jug')],
+  [16000,'השמן מספיק ליום אחד בלבד. מטהרים את המקדש ומדליקים את המנורה.'],[16000,()=>{const d=document.getElementById('dust');if(d)d.classList.remove('on');on('m7')}],
+  ...[0,1,2,3,4,5,6].map(i=>[17500+i*600,()=>on('tf'+i)]),
+  [22000,'והשמן דולק… ודולק…'],[22000,()=>on('day')],...[2,3,4,5,6,7,8].map((d,i)=>[23000+i*1000,()=>{const t=document.getElementById('dayt');if(t)t.textContent='יום '+d}]),
+  [30000,'השמן דלק שמונה ימים! הסתכלו טוב על המנורה.']]},
+shabbat:{len:32000,svg:C(`<rect width="1600" height="900" fill="#2b3f8f"/><defs><clipPath id="win"><rect x="820" y="90" width="620" height="440"/></clipPath></defs>
+  <rect id="sky" x="820" y="90" width="620" height="440" fill="#f2a65a" style="transition:fill 16s linear"/><g clip-path="url(#win)"><circle id="sun" cx="1130" cy="300" r="70" fill="#ffd166" style="transition:transform 16s linear"/><path d="M820 470 q120 -60 240 -10 t240 0 t140 -20 v100 h-620z" fill="#1d2f6a"/></g>
+  <rect x="820" y="90" width="620" height="440" fill="none" stroke="#e8dcc0" stroke-width="18"/><line x1="1130" y1="90" x2="1130" y2="530" stroke="#e8dcc0" stroke-width="10"/><rect x="790" y="525" width="680" height="34" fill="#e8dcc0"/>
+  <g transform="translate(1130 520) scale(.55)">${men9('e',[2,3,4,5,6,7,8])}</g>
+  <rect x="120" y="700" width="760" height="200" fill="#6b4a2a"/><rect x="100" y="680" width="800" height="30" fill="#f6f4ee"/>
+  <ellipse cx="640" cy="660" rx="110" ry="34" fill="#d99a4e"/><ellipse cx="640" cy="650" rx="90" ry="22" fill="#e8b46a"/>
+  ${[260,370].map((x,i)=>`<rect x="${x-30}" y="670" width="60" height="12" fill="#d9e1ff"/><rect x="${x-8}" y="580" width="16" height="92" fill="#d9e1ff"/><rect x="${x-12}" y="520" width="24" height="62" fill="#fff"/>`+FL('s'+i,x,518)).join('')}`),
+ steps:[[0,'יום שישי, הלילה השישי של חנוכה. השמש מתחילה לשקוע.'],[300,()=>{const s=document.getElementById('sky');if(s)s.style.fill='#13277a';mv('sun',0,330)}],
+  [5000,'הבית מוכן לשבת: חלות על השולחן, והפמוטים מחכים.'],
+  [10000,'על אדן החלון עומדת החנוכייה: שישה נרות ושמש.'],
+  [15000,'אמא מדליקה את נרות השבת ומברכת.'],[15800,()=>on('s0')],[16600,()=>on('s1')],
+  [20000,'ואחר כך מדליקים את נרות החנוכה.'],[20500,()=>on('ef8')],...[2,3,4,5,6,7].map((i,k)=>[21300+k*700,()=>on('ef'+i)]),
+  [26000,'שבת שלום וחג שמח! מה לא בסדר בסרטון?']]}
+};
+let clipT=[];
+function mediaHTML(v){const id=ytId(v.u);
+  if(id)return `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&start=${v.s|0}${v.t?'&end='+(v.t|0):''}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`;
+  return /^https:\/\//.test(v.u||'')?'<video controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>':''}
+function wireVideo(box,v){const vd=box.querySelector('video');if(!vd)return;vd.src=v.u;
+  vd.addEventListener('loadedmetadata',()=>{try{vd.currentTime=v.s||0}catch(e){}});if(v.t)vd.addEventListener('timeupdate',()=>{if(vd.currentTime>=v.t)vd.pause()})}
+function playMedia(v){stopClip();const st=$('#stage'),cap=$('#cap');if(!st)return;cap.textContent='';const bar=$('#cbar');if(bar)bar.style.width='0';st.innerHTML=mediaHTML(v);wireVideo(st,v)}
+function spin(){const dr=document.getElementById('dr'),fl=document.getElementById('fl'),face=document.getElementById('face');if(!dr)return;
+  const T=6500,end=90*(4*14+1)+45,t0=performance.now();const L=['נ','ג','ה','פ'];
+  const id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/T),e=1-Math.pow(1-p,3),a=end*e;
+    fl.textContent=L[Math.floor(a/90)%4];const sx=.25+.75*Math.sin(Math.PI*((a%90)/90));face.setAttribute('transform',`scale(${sx.toFixed(3)},1)`);
+    const tilt=p<1?7*Math.sin(p*60)*(1-p):14;dr.setAttribute('transform',`translate(600 560) rotate(${tilt.toFixed(2)} 0 140)`);
+    if(p>=1)clearInterval(id)},30);clipT.push(id)}
+function stopClip(){clipT.forEach(t=>{clearTimeout(t);clearInterval(t)});clipT=[]}
+function playClip(name){if(name&&typeof name==='object'){playMedia(name);return}stopClip();const c=CLIPS[name],st=$('#stage'),cap=$('#cap');if(!c||!st)return;st.innerHTML=c.svg;cap.textContent='';
+  for(const [t,x] of c.steps)clipT.push(setTimeout(()=>{if(typeof x==='string')cap.textContent=x;else x()},t));
+  const t0=performance.now(),bar=$('#cbar');const pid=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/c.len);if(bar)bar.style.width=(p*100)+'%';
+    if(p>=1){clearInterval(pid);const b=$('#toq');if(b)b.classList.add('pulse')}},200);clipT.push(pid)}
+
+Q.push(...VQ);
+const BASEN=Q.length;
+const EASY=[`כמה נרות מדליקים בליל החמישי`,`כמה ברכות מברכים`,`באיזה חודש מסתיימת`,`על הסביבון בארץ כתוב`,`באיזה מקום פרץ`,`מי היה המלך שגזר`,`לפי "על הניסים"`,`תשבץ הגיון: "יש לו ארבע`,`תשבץ הגיון: "הוא לא שוקע`,`תשבץ הגיון: "ספוג`,`חידה: "כסף`,`תשבץ הגיון: "יש לה לב`,`חידה: "חנו"`,`תשבץ הגיון: "חודש`,`הסביבון נפל על ג`,`כמה נרות דלקו במנורת`,`איזה שמן הוא המובחר`,`למה מדליקים "שמש"`],HARD=[`לפי הרמ"א, מה מנהג`,`מעל איזה גובה`,`מהלילה השני ואילך`,`מה קוראים בתורה`,`הנר כבה מעצמו`,`לפי הגמרא, עד מתי`,`לעני יש כסף`,`מה עושים בשעת סכנה`,`איזה מבני מתתיהו נהרג`,`באיזה קרב נפל`,`לאיזה אל הקדיש`,`באיזו שפה נכתבה`,`בימי מי מבני`,`איזה יום נקבע לחג`,`באיזה קרב הפתיע`,`חידת גימטריה`,`האם סדר ההדלקה בסרטון`,`תחת איזו ממלכה`,`מי שם קץ`,`לפי ספר מקבים א, כמה`];
+const diff=i=>{const q=Q[i];if(!q)return 2;if(q[5])return q[5];const t=q[1];return EASY.some(p=>t.startsWith(p))?1:HARD.some(p=>t.startsWith(p))?3:2};
+const MULT=[0,1,1.5,2],DLAB=['','קלה','בינונית','קשה'];
+const TEAMS=['המכבים','הסביבונים','הלביבות','הסופגניות'];
+const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem('hq-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hq-'+k,JSON.stringify(v))}catch(e){}}};
@@ -202,11 +350,11 @@ const pres=p=>(p&&p.presence)||{};
 
 /* ---- state ---- */
 let role=null;
-const S={ph:'lobby',cat:store.get('cat','m'),count:store.get('count',15),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const S={mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:store.get('count',15),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
 const P={name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
 
 function onPeers(ch){peers=ch.peers;
-  if(role==='host')hostPeers(ch);
+  if(role==='host'){hostPeers(ch);if(S.ph==='lobby'){const j=JSON.stringify([players().size,teamMap()]);if(j!==S.lastTA){S.lastTA=j;pushHost()}}}
   if(role==='player')playerPeers();
   else if(role==='host')render(true);
 }
@@ -217,41 +365,70 @@ function pushHost(){if(!room||role!=='host')return;
   const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]).slice(0,60);
   const q=S.list[S.i];
   const st={role:'host',ts:Date.now(),g:S.gid,ph:S.ph,i:S.i,n:S.list.length,qid:q??-1,ord:S.ord,dur:S.dur,left:S.ph==='q'?Math.max(0,S.start+S.dur*1000-Date.now()):0,sc};
+  const cur=S.list[S.i];st.tm=nT();st.ta=teamMap();st.ts=S.tscores;st.d=diff(cur);st.star=isStar();st.hint=S.hint;st.hide=S.hide;st.hv=S.votes;st.hn=players().size;st.hok=S.hints==='1';st.pause=!!S.paused;
+  if(S.paused)st.left=Math.max(0,S.start+S.dur*1000-S.paused);
+  if(cur>=BASEN&&Q[cur])st.cq=[Q[cur][0],Q[cur][1],Q[cur][2]];
+  if(S.ph==='rev'||S.ph==='board')st.tg=S.tgain;
   if(S.ph==='rev'){st.cor=S.ord.indexOf(0);st.gain=S.gain;st.pick=Object.fromEntries(Object.entries(S.ans).map(([k,v])=>[k,v.c]))}
   room.presence({h:st,role:'host'}).catch(()=>{});
 }
+const nT=()=>+S.mode||0;
+const isStar=()=>!!(S.stars&&S.stars.has(S.list[S.i]));
+const qMult=()=>MULT[diff(S.list[S.i])]*(isStar()?2:1);
+function teamMap(){const pm=players(),k=nT(),cnt=Array(k).fill(0),res={};if(!k)return res;S.tassign=S.tassign||{};
+  for(const [n,p] of pm){const t=pres(p).team;if(Number.isInteger(t)&&t>=0&&t<k){res[n]=t;cnt[t]++}}
+  for(const [n] of pm){if(res[n]!=null)continue;let t=S.tassign[n];if(!(t>=0&&t<k)){t=cnt.indexOf(Math.min(...cnt));S.tassign[n]=t}res[n]=t;cnt[t]++}
+  return res}
 function hostPeers(){ if(S.ph!=='q')return;
-  const now=Date.now(),qid=S.list[S.i];let changed=false;
-  for(const [name,p] of players()){const a=pres(p).a;
-    if(a&&a.g===S.gid&&a.qid===qid&&!S.ans[name]&&a.c>=0&&a.c<4){S.ans[name]={c:a.c,t:now-S.start};changed=true;beep(880,.08,.05)}}
-  if(changed){const n=players().size;if(n&&Object.keys(S.ans).length>=n)reveal();else render(true)}
+  const now=Date.now(),qid=S.list[S.i],key=S.gid+':'+qid,pm=players();let changed=false,votes=0;
+  for(const [name,p] of pm){const pr=pres(p),a=pr.a;
+    if(!S.paused&&a&&a.g===S.gid&&a.qid===qid&&!S.ans[name]&&a.c>=0&&a.c<4&&!S.hide.includes(a.c)){S.ans[name]={c:a.c,t:now-S.start};changed=true;beep(880,.08,.05)}
+    if(pr.hv===key)votes++}
+  let push=false;if(votes!==S.votes){S.votes=votes;push=true}
+  if(S.hints==='1'&&!S.hint&&pm.size>0&&votes>=pm.size){activateHint();return}
+  const n=pm.size;if(n&&Object.keys(S.ans).length>=n){reveal();return}
+  if(push||changed){render(true);if(push)pushHost()}
 }
+function activateHint(){S.hint=true;S.hide=shuffle([0,1,2,3].filter(x=>x!==S.ord.indexOf(0))).slice(0,2);beep(523,.3,.07,'triangle');
+  const q=Q[S.list[S.i]];if(q&&q[6]&&q[6].u){S.paused=Date.now()}
+  render();pushHost();if(S.paused){const b=$('#hstage');if(b){b.innerHTML=mediaHTML(q[6]);wireVideo(b,q[6])}}}
+function resume(){if(!S.paused)return;S.start+=Date.now()-S.paused;S.paused=0;render();pushHost()}
 function startGame(){
-  let pool=Q.map((q,i)=>i).filter(i=>S.cat==='m'||Q[i][0]===S.cat);
-  pool=shuffle(pool);S.list=S.count==='all'?pool:pool.slice(0,S.count);
-  S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.gid=Math.random().toString(36).slice(2,8);askQ();
+  Q.length=BASEN;loadCustom().forEach(c=>Q.push(c));
+  let pool=Q.map((q,i)=>i).filter(i=>i>=BASEN||S.cat==='m'||Q[i][0]===S.cat);
+  if(S.vid!=='1')pool=pool.filter(i=>!Q[i][4]);
+  const lv=+S.level||0,K={};pool.forEach(i=>K[i]=(lv?Math.abs(diff(i)-lv):0)+Math.random()*.9);const by=(x,y)=>K[x]-K[y];
+  const cust=pool.filter(i=>i>=BASEN),vids=pool.filter(i=>i<BASEN&&Q[i][4]).sort(by),rest=pool.filter(i=>!Q[i][4]).sort(by);
+  if(S.count==='all')pool=cust.concat(vids,rest);
+  else{const nv=Math.min(vids.length,Math.max(1,Math.round(S.count/4)));pool=cust.slice(0,S.count).concat(vids.slice(0,nv),rest).slice(0,S.count)}
+  S.list=shuffle(pool);
+  const ns=Math.max(1,Math.round(S.list.length/5));S.stars=new Set(S.list.slice().sort((x,y)=>diff(y)-diff(x)+(Math.random()-.5)*.5).slice(0,ns));
+  S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.tscores=Array(nT()).fill(0);S.tgain=[];S.gid=Math.random().toString(36).slice(2,8);askQ();
 }
-function askQ(){S.ph='q';S.ord=shuffle([0,1,2,3]);S.ans={};S.gain={};S.start=Date.now();
-  clearInterval(S.tick);S.tick=setInterval(()=>{const l=S.start+S.dur*1000-Date.now();const sec=Math.ceil(l/1000);
+function askQ(){S.hint=false;S.hide=[];S.votes=0;S.paused=0;const qq=Q[S.list[S.i]];if(qq&&qq[4]){S.ph='vid';S.ans={};S.gain={};S.ord=shuffle([0,1,2,3]);render();playClip(qq[4]);pushHost();return}runQ()}
+function runQ(){stopClip();S.ph='q';if(!Q[S.list[S.i]][4])S.ord=shuffle([0,1,2,3]);S.ans={};S.gain={};S.start=Date.now();
+  clearInterval(S.tick);S.tick=setInterval(()=>{if(S.paused)return;const l=S.start+S.dur*1000-Date.now();const sec=Math.ceil(l/1000);
     const b=$('#tnum');if(b){b.textContent=Math.max(0,sec);const r=$('#tring');if(r)r.style.strokeDashoffset=String(283*(1-Math.max(0,l)/(S.dur*1000)))}
     if(sec<=5&&sec>0&&sec!==S.left){beep(660,.06,.05,'square')}S.left=sec;if(l<=0)reveal()},100);
   render();pushHost();
 }
 function reveal(){if(S.ph!=='q')return;clearInterval(S.tick);S.ph='rev';
-  const cor=S.ord.indexOf(0);
+  const cor=S.ord.indexOf(0),m=qMult()*(S.hint?.5:1);
   for(const [n,a] of Object.entries(S.ans)){if(!(n in S.scores))S.scores[n]=0;
-    const g=a.c===cor?Math.round(1000-500*Math.min(1,a.t/(S.dur*1000))):0;S.gain[n]=g;S.scores[n]+=g}
+    const g=a.c===cor?Math.round((1000-500*Math.min(1,a.t/(S.dur*1000)))*m):0;S.gain[n]=g;S.scores[n]+=g}
   for(const n of players().keys()){if(!(n in S.scores))S.scores[n]=0;if(!(n in S.gain))S.gain[n]=0}
+  if(nT()){const sum=Array(nT()).fill(0),mem=Array(nT()).fill(0);const tm=teamMap();for(const n of players().keys()){const t=tm[n]|0;mem[t]++;sum[t]+=S.gain[n]||0}
+    S.tgain=sum.map((v,t)=>mem[t]?Math.round(v/mem[t]):0);S.tgain.forEach((v,t)=>S.tscores[t]=(S.tscores[t]||0)+v)}
   chime();render();pushHost();
 }
 function nextStep(){if(S.ph==='rev'){S.ph='board';render();pushHost();return}
   if(S.ph==='board'){S.i++;if(S.i>=S.list.length){S.ph='end';chime();render();pushHost()}else askQ()}
 }
-function toLobby(){clearInterval(S.tick);S.ph='lobby';render();pushHost()}
+function toLobby(){clearInterval(S.tick);stopClip();S.ph='lobby';render();pushHost()}
 
 function hostView(){
   const pl=[...players().keys()];
-  const prog=S.list.length?Math.round(8*(S.i+(S.ph==='q'?0:1))/S.list.length):0;
+  const prog=S.list.length?Math.round(8*(S.i+(S.ph==='q'||S.ph==='vid'?0:1))/S.list.length):0;
   const top=`<div class="top"><div style="width:min(150px,22vw)">${menorah(S.ph==='lobby'||S.ph==='end'?8:prog,true)}</div>
     <div class="sp"><h2 style="font-size:clamp(24px,2.6vw,40px)">שאלה גדולה הייתה פה</h2><div class="mute">${S.ph==='lobby'?'חידון חנוכה':S.ph==='end'?'סוף החידון':`שאלה ${S.i+1} מתוך ${S.list.length}`}</div></div>
     <div class="row"><button class="btn ghost" id="mute" aria-pressed="${muted}">${muted?'צליל כבוי':'צליל פועל'}</button><button class="btn ghost" id="fs">מסך מלא</button></div></div>`;
@@ -263,39 +440,55 @@ function hostView(){
       <p class="mute" style="direction:ltr;text-align:right;overflow-wrap:anywhere;margin:0">${esc(location.host+location.pathname)}</p>
       <div class="code">${esc(GAME)}</div>
       <p class="small" style="color:${roomState==='ok'?'var(--mute)':'var(--gold)'}">${roomState==='ok'?'מחובר, אפשר להצטרף':roomState==='none'?'אין חיבור לרשת. אפשר לשחק במסך אחד, וכולם עונים בקול.':'מתחבר…'}</p></div></div>
-      <div class="players">${pl.length?pl.map(n=>`<span class="chip">${esc(n)}</span>`).join(''):'<span class="mute">עוד אין משתתפים…</span>'}</div>
+      ${nT()?`<div class="tgrid">${TEAMS.slice(0,nT()).map((tn,t)=>`<div class="tbox c${t}"><b>${tn}</b><div>${Object.entries(teamMap()).filter(([n,x])=>x===t).map(([n])=>esc(n)).join(' · ')||'…'}</div></div>`).join('')}</div>`
+      :`<div class="players">${pl.length?pl.map(n=>`<span class="chip">${esc(n)}</span>`).join(''):'<span class="mute">עוד אין משתתפים…</span>'}</div>`}
       <p class="mute small">${pl.length} משתתפים</p></div>
       <div class="card settings">
-        <b>נושא</b>${seg('cat',[['m','מעורב'],['h','הלכה ומנהג'],['s','היסטוריה']])}
+        <b>נושא</b>${seg('cat',[['m','מעורב'],['h','הלכה ומנהג'],['s','היסטוריה'],['r','חידות']])}
         <b>מספר שאלות</b>${seg('count',[[10,'10'],[15,'15'],[20,'20'],['all','כל השאלות']])}
         <b>זמן לשאלה</b>${seg('dur',[[15,'15 שניות'],[25,'25 שניות'],[40,'40 שניות']])}
+        <b>רמת קושי</b>${seg('level',[['0','מעורב'],['1','קל'],['2','בינוני'],['3','קשה']])}
+        <b>סרטונים</b>${seg('vid',[['1','כולל שאלות סרטון'],['0','בלי סרטונים']])}
+        <b>אופן משחק</b>${seg('mode',[['0','כל אחד לעצמו'],['2','2 קבוצות'],['3','3 קבוצות'],['4','4 קבוצות']])}
+        <b>רמזים</b>${seg('hints',[['1','מותר לבקש רמז'],['0','בלי רמזים']])}
       </div>
       <div class="row"><button class="btn" id="go" style="font-size:24px;padding:14px 40px">מתחילים!</button><span class="mute">${Q.length} שאלות במאגר</span></div>`;
   }
   const qq=Q[S.list[S.i]];
+  if(S.ph==='vid')return top+`<div class="row"><span class="chip">שאלת סרטון</span><span class="mute">צפו בסרטון, והשאלה תופיע אחריו</span><span class="sp"></span><button class="btn ghost" id="replay">הפעלה מחדש</button><button class="btn" id="toq">לשאלה</button></div>
+      <div class="stage" id="stage"></div><div class="cbarw"><i id="cbar"></i></div><p class="cap" id="cap"></p>`;
   if(S.ph==='q'||S.ph==='rev'){
     const cor=S.ord.indexOf(0),rev=S.ph==='rev';
     const cnt=[0,0,0,0];Object.values(S.ans).forEach(a=>cnt[a.c]++);
-    const tiles=S.ord.map((o,s)=>`<div class="tile c${s} ${rev?(s===cor?'win':'dim'):''}"><span class="L">${LET[s]}</span><span>${esc(qq[2][o])}</span>${rev?`<span class="cnt">${cnt[s]}</span>`:''}</div>`).join('');
+    const tiles=S.ord.map((o,s)=>`<div class="tile c${s} ${rev?(s===cor?'win':'dim'):(S.hide.includes(s)?'dim':'')}"><span class="L">${LET[s]}</span><span>${esc(qq[2][o])}</span>${rev?`<span class="cnt">${cnt[s]}</span>`:''}</div>`).join('');
     const sec=Math.max(0,Math.ceil((S.start+S.dur*1000-Date.now())/1000));
-    return top+`<div class="row"><span class="chip">${qq[0]==='h'?'הלכה ומנהג':'היסטוריה'}</span><span class="sp"></span>
+    return top+`<div class="row"><span class="chip">${qq[0]==='h'?'הלכה ומנהג':qq[0]==='s'?'היסטוריה':qq[0]==='c'?'הסרטון שלכם':'חידה'}</span>${isStar()?'<span class="chip star">★ שאלת כוכבית · ניקוד כפול</span>':''}<span class="chip">${DLAB[diff(S.list[S.i])]} · ×${qMult()}</span>${S.hint?'<span class="chip">רמז: חצי ניקוד</span>':''}${!rev&&S.hints==='1'&&!S.hint?`<span class="chip">בקשות רמז ${S.votes}/${pl.length}</span>`:''}<span class="sp"></span>
       ${rev?'':`<span class="chip">ענו ${Object.keys(S.ans).length} מתוך ${pl.length}</span>`}
       ${rev?'':`<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#0d1b57" stroke-width="9"/><circle id="tring" cx="50" cy="50" r="45" fill="none" stroke="#ff8a1f" stroke-width="9" stroke-dasharray="283" stroke-dashoffset="${283*(1-Math.max(0,S.start+S.dur*1000-Date.now())/(S.dur*1000))}" stroke-linecap="round"/></svg><b id="tnum">${sec}</b></div>`}</div>
+      ${S.paused?'<div class="card" style="display:grid;gap:10px"><b>סרטון רמז · הטיימר עוצר בזמן הצפייה</b><div class="stage" id="hstage"></div><div class="row"><span class="sp"></span><button class="btn" id="resume">חזרה לשאלה</button></div></div>':''}
       <h1 class="qtext">${esc(qq[1])}</h1><div class="tiles">${tiles}</div>
       ${rev?`<div class="card expl">${esc(qq[3])}</div><div class="row"><span class="sp"></span><button class="btn" id="next">לוח התוצאות</button></div>`
            :`<div class="row"><span class="sp"></span><button class="btn ghost" id="rev">חשיפת התשובה</button></div>`}`;
   }
   const sc=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...sc.map(x=>x[1]));
+  const tsr=S.tscores.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]),tmx=Math.max(1,...S.tscores);
+  if(S.ph==='board'&&nT()){
+    return top+`<h1 class="disp" style="text-align:center;font-size:clamp(32px,4vw,60px)">לוח הקבוצות</h1><div class="board">
+      ${tsr.map(([t,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar c${t}" style="width:${Math.max(22,100*v/tmx)}%">${TEAMS[t]}</div><span>${v}${S.tgain[t]?` <small class="mute">+${S.tgain[t]}</small>`:''}</span></div>`).join('')}
+      <p class="mute" style="margin:8px 0 0">שחקנים מובילים: ${sc.slice(0,5).map(([n,v])=>esc(n)+' '+v).join(' · ')||'עוד אין'}</p>
+      </div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.i+1>=S.list.length?'לתוצאות הסופיות':'לשאלה הבאה'}</button></div>`;
+  }
   if(S.ph==='board'){
     return top+`<h1 class="disp" style="text-align:center;font-size:clamp(32px,4vw,60px)">לוח התוצאות</h1><div class="board">
       ${sc.slice(0,8).map(([n,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bar" style="width:${Math.max(18,100*v/mx)}%">${esc(n)}</div><span>${v}${S.gain[n]?` <small class="mute">+${S.gain[n]}</small>`:''}</span></div>`).join('')||'<p class="mute" style="text-align:center">אין עדיין משתתפים עם ניקוד</p>'}
       </div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.i+1>=S.list.length?'לתוצאות הסופיות':'לשאלה הבאה'}</button></div>`;
   }
   // end
-  const p=k=>sc[k]?`${esc(sc[k][0])}<small>${sc[k][1]} נקודות</small>`:'';
+  const p=k=>nT()?(tsr[k]?`${TEAMS[tsr[k][0]]}<small>${tsr[k][1]} נקודות</small>`:''):(sc[k]?`${esc(sc[k][0])}<small>${sc[k][1]} נקודות</small>`:'');
   return top+`<h1 class="disp" style="text-align:center;font-size:clamp(36px,5vw,72px)">חג אורים שמח!</h1>
     <div class="pod"><div class="p2">${p(1)||'—'}</div><div class="p1">${p(0)||'—'}</div><div class="p3">${p(2)||'—'}</div></div>
-    <div class="board">${sc.slice(3,12).map(([n,v],k)=>`<div class="brow" style="font-size:20px"><span>${k+4}</span><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div>
+    ${nT()&&sc[0]?`<p class="disp" style="text-align:center;font-size:clamp(22px,2.4vw,34px)">השחקן המצטיין: ${esc(sc[0][0])}, ${sc[0][1]} נקודות</p>`:''}
+    <div class="board">${(nT()?[]:sc).slice(3,12).map(([n,v],k)=>`<div class="brow" style="font-size:20px"><span>${k+4}</span><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div>
     <div class="row"><span class="sp"></span><button class="btn" id="again">משחק חדש</button></div>`;
 }
 
@@ -305,9 +498,11 @@ function playerPeers(){const h=host();
   if(h&&h.ph==='q'){const key=h.g+':'+h.qid;if(key!==P.lastKey){P.lastKey=key;P.my=null;P.deadline=Date.now()+h.left;
     clearInterval(P.tick);P.tick=setInterval(()=>{const e=$('#ptime');if(e)e.textContent=Math.max(0,Math.ceil((P.deadline-Date.now())/1000))},250)}}
   else clearInterval(P.tick);
+  P.team=h&&h.tm&&h.ta&&Number.isInteger(h.ta[P.name])?h.ta[P.name]:null;
+  if(h&&h.ph==='q'&&h!==P.hostSig)P.deadline=h.pause?Infinity:Date.now()+h.left;
   if(h!==P.hostSig){P.hostSig=h;render()}
 }
-function answer(s){const h=host();if(!h||h.ph!=='q'||P.my)return;P.my={qid:h.qid,c:s,g:h.g};
+function answer(s){const h=host();if(!h||h.ph!=='q'||h.pause||P.my||(h.hide&&h.hide.includes(s)))return;P.my={qid:h.qid,c:s,g:h.g};
   room.presence({a:{g:h.g,qid:h.qid,c:s}}).catch(()=>{});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};render()}
 function playerView(){
   if(!P.joined)return `<div class="ph"><div style="max-width:260px;margin:0 auto;width:100%">${menorah(8,true)}</div>
@@ -318,41 +513,56 @@ function playerView(){
     <input id="cd" inputmode="numeric" maxlength="6" value="${esc(GAME||URLCODE)}" placeholder="5 ספרות" style="letter-spacing:.2em;text-align:center;font-size:24px">
     <p id="jerr" class="small" style="margin:0;color:var(--gold)"></p>
     <button class="btn" type="submit">הצטרפות</button></form></div>`;
-  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span><span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
+  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span>${h&&h.tm&&P.team!=null?`<span class="chip c${P.team}">${TEAMS[P.team]}</span>`:''}<span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
   if(!h)return `<div class="ph">${me}<div class="center"><div style="width:200px">${menorah(1,true)}</div><p class="big disp">מחכים למסך הראשי…</p><p class="mute">${roomState==='ok'?`מחוברים למשחק ${esc(GAME)}. אם שום דבר לא קורה, בדקו שהקוד נכון.`:'מתחברים…'}</p></div></div>`;
-  if(h.ph==='lobby')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">את/ה בפנים!</p><p class="mute">חכו שהמנחה יתחיל. השאלה תופיע על המסך הגדול, ופה בוחרים תשובה.</p></div></div>`;
-  const qq=Q[h.qid];
+  if(h.ph==='lobby')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">את/ה בפנים!</p>${h.tm?`<p style="margin:0">הקבוצה שלך (אפשר להחליף):</p><div class="tgrid" style="width:100%">${TEAMS.slice(0,h.tm).map((tn,t)=>`<button class="tbox c${t}" data-team="${t}" aria-pressed="${P.team===t}" style="${P.team===t?'outline:4px solid #fff;outline-offset:2px':''}">${tn}</button>`).join('')}</div>`:''}<p class="mute">חכו שהמנחה יתחיל. השאלה תופיע על המסך הגדול, ופה בוחרים תשובה.</p></div></div>`;
+  const qq=h.cq||Q[h.qid];
+  const hk=h.g+':'+h.qid,hintBox=h.ph==='q'&&h.hok?(h.hint?'<p class="chip" style="white-space:normal;justify-content:center">רמז הופעל: שתי תשובות הוסרו, והניקוד בשאלה הזאת חצי לכולם</p>':`<button class="btn ghost" id="hintv">${P.hv===hk?'ביטול בקשת הרמז':'בקשת רמז'} · ${h.hv||0}/${h.hn||0}</button><p class="mute small" style="margin:0;text-align:center">אם כולם מבקשים, מוסרות שתי תשובות שגויות והניקוד בשאלה יורד לחצי לכולם.</p>`):'';
+  if(h.ph==='q'&&h.pause)return `<div class="ph">${me}<div class="center"><p class="big disp">סרטון רמז על המסך הגדול</p><p class="mute">הטיימר עצר. תכף ממשיכים.</p></div></div>`;
+  if(h.ph==='vid')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">צפו בסרטון על המסך הגדול</p><p class="mute">השאלה תופיע כאן מיד אחרי הסרטון.</p></div></div>`;
   if(h.ph==='q'){
-    if(P.my&&P.my.qid===h.qid&&P.my.g===h.g)return `<div class="ph">${me}<div class="center"><div class="tile c${P.my.c}" style="width:140px;height:140px;justify-content:center;border-radius:50%"><span class="L">${LET[P.my.c]}</span></div><p class="big disp">ננעל!</p><p class="mute">מחכים לשאר המשתתפים…</p></div></div>`;
-    return `<div class="ph">${me}<div class="row"><span class="mute">שאלה ${h.i+1} מתוך ${h.n}</span><span class="sp"></span><span class="chip">נותרו <b id="ptime">${Math.max(0,Math.ceil((P.deadline-Date.now())/1000))}</b> שניות</span></div>
+    if(P.my&&P.my.qid===h.qid&&P.my.g===h.g)return `<div class="ph">${me}<div class="center"><div class="tile c${P.my.c}" style="width:140px;height:140px;justify-content:center;border-radius:50%"><span class="L">${LET[P.my.c]}</span></div><p class="big disp">ננעל!</p><p class="mute">מחכים לשאר המשתתפים…</p>${hintBox}</div></div>`;
+    return `<div class="ph">${me}<div class="row"><span class="mute">שאלה ${h.i+1} מתוך ${h.n} · ${DLAB[h.d]||''}${h.star?' · ★ כוכבית':''}</span><span class="sp"></span><span class="chip">נותרו <b id="ptime">${Math.max(0,Math.ceil((P.deadline-Date.now())/1000))}</b> שניות</span></div>
       <p style="font-weight:700;font-size:19px;margin:0">${qq?esc(qq[1]):''}</p>
-      <div class="tiles">${h.ord.map((o,s)=>`<button class="tile c${s}" data-a="${s}"><span class="L">${LET[s]}</span><span>${qq?esc(qq[2][o]):''}</span></button>`).join('')}</div></div>`;
+      <div class="tiles">${h.ord.map((o,s)=>`<button class="tile c${s} ${h.hide&&h.hide.includes(s)?'dim':''}" data-a="${s}" ${h.hide&&h.hide.includes(s)?'disabled':''}><span class="L">${LET[s]}</span><span>${qq?esc(qq[2][o]):''}</span></button>`).join('')}</div>${hintBox}</div>`;
   }
   const rank=h.sc?h.sc.findIndex(x=>x[0]===P.name)+1:0;
   if(h.ph==='rev'){const g=h.gain?h.gain[P.name]:0;const picked=h.pick?h.pick[P.name]:undefined;const ok=picked!==undefined&&picked===h.cor;
     return `<div class="ph">${me}<div class="center"><div class="res ${ok?'ok':'no'}"><div class="big disp">${ok?'נכון!':picked===undefined?'לא נבחרה תשובה':'לא הפעם'}</div><div>${ok?`+${g} נקודות`:`התשובה הנכונה: ${LET[h.cor]??''}, ${qq?esc(qq[2][0]):''}`}</div></div>
-      ${rank?`<p class="big disp">מקום ${rank}</p>`:''}<p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
+      ${h.tm&&h.tg&&P.team!=null?`<p style="margin:0">הקבוצה שלך קיבלה +${h.tg[P.team]|0}</p>`:''}${rank?`<p class="big disp">מקום ${rank}</p>`:''}<p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
   }
   if(h.ph==='board')return `<div class="ph">${me}<div class="center"><p class="big disp">${rank?`את/ה במקום ${rank}`:'לוח התוצאות'}</p><p class="mute">השאלה הבאה תכף מגיעה…</p></div></div>`;
-  return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">${rank===1?'ניצחת!':rank?`סיימת במקום ${rank}`:'החידון הסתיים'}</p><p class="mute">חג אורים שמח!</p></div></div>`;
+  return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">${h.tm&&h.ts&&P.team!=null?(()=>{const r=h.ts.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===P.team)+1;return r===1?`${TEAMS[P.team]} ניצחו!`:`${TEAMS[P.team]} במקום ${r}`})():rank===1?'ניצחת!':rank?`סיימת במקום ${rank}`:'החידון הסתיים'}</p><p class="mute">חג אורים שמח!</p></div></div>`;
 }
 
 /* ================= HOME / RENDER ================= */
 function homeView(){
   return `<div class="hero"><div><h1>שאלה גדולה הייתה פה</h1>
-    <p>חידון חנוכה למשפחה: השאלה על המסך הגדול, וכל אחד עונה מהטלפון שלו. ${Q.length} שאלות בהלכות החג ובהיסטוריה של המכבים, עם מקור לכל תשובה.</p>
+    <p>חידון חנוכה למשפחה: השאלה על המסך הגדול, וכל אחד עונה מהטלפון שלו. ${Q.length} שאלות בהלכות החג, בהיסטוריה של המכבים ובחידות הגיון, וגם שאלות סרטון. לכל תשובה יש הסבר ומקור.</p>
     <div class="choose"><button class="btn" id="asHost"><b>אני המסך הראשי</b><span>מחשב או טלוויזיה, מנהל את המשחק</span></button>
     <button class="btn ghost" id="asPlayer"><b>אני משתתף</b><span>עונים מהטלפון, עם קוד משחק</span></button></div></div>
     <div class="pic">${menorah(8,true)}</div></div>
-    <p class="foot">התשובות מסומנות באותיות הסביבון נ ג ה פ. ניקוד: 500 עד 1000 נקודות לתשובה נכונה, לפי המהירות.</p>`;
+    <p class="foot">התשובות מסומנות באותיות הסביבון נ ג ה פ. ניקוד: 500 עד 1000 נקודות לתשובה נכונה לפי המהירות, כפול 1.5 בשאלה בינונית, כפול 2 בקשה, ועוד כפול 2 בשאלת כוכבית. רמז מוריד את הניקוד לחצי.</p>`;
 }
+const ed=$('#ed');
+function loadCustom(){const a=store.get('custom',[]);return Array.isArray(a)?a.filter(c=>Array.isArray(c)&&c.length>=5&&Array.isArray(c[2])&&c[2].length===4):[]}
+function drawEd(){const L=loadCustom();$('#e_list').innerHTML=L.length?L.map((c,i)=>`<div class="row" style="margin-top:8px"><span class="sp">${esc(c[1])}${c[6]?' <span class="mute small">(עם סרטון רמז)</span>':''}</span><button class="btn ghost" data-del="${i}" type="button">מחיקה</button></div>`).join(''):'<p class="mute small">עוד אין שאלות משלכם. הן נכנסות לכל משחק כשמסומן "כולל שאלות סרטון", ונשמרות במחשב הזה.</p>'}
+const okUrl=u=>/^https:\/\//.test(u)&&(ytId(u)||/\.(mp4|webm)(\?|$)/i.test(u));
+ed.addEventListener('submit',e=>{e.preventDefault();const v=id=>$('#'+id).value.trim(),err=t=>{$('#e_err').textContent=t};const u=v('e_u'),hu=v('e_h');
+  if(!okUrl(u)){err('צריך קישור https ליוטיוב או לקובץ mp4');return}
+  if(hu&&!okUrl(hu)){err('קישור סרטון הרמז צריך להיות https ליוטיוב או לקובץ mp4');return}
+  const a=['e_a0','e_a1','e_a2','e_a3'].map(v);if(!v('e_q')||a.some(x=>!x)){err('צריך שאלה וארבע תשובות');return}
+  const L=loadCustom();L.push(['c',v('e_q'),a,v('e_e'),{u,s:+v('e_s')||0,t:+v('e_t')||0},+$('#e_d').value,hu?{u:hu,s:+v('e_hs')||0,t:+v('e_ht')||0}:null]);store.set('custom',L);e.target.reset();err('השאלה נשמרה');drawEd()});
+ed.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const L=loadCustom();L.splice(+b.dataset.del,1);store.set('custom',L);drawEd()});
 let lastHTML='';
 function render(soft){
+  if(soft&&role==='host'&&S.paused)return;
   const html=role==='host'?hostView():role==='player'?playerView():homeView();
   if(soft&&html===lastHTML)return;
   // keep typed name while re-rendering the join form
   const nm=$('#nm');if(nm)P.name=nm.value;const cdi=$('#cd');const cdv=cdi?cdi.value:null;
   lastHTML=html;app.innerHTML=html;
+  const se=role==='host'&&S.ph==='lobby';if(ed.hidden===se){ed.hidden=!se;if(se)drawEd()}
   if(role==='player'&&!P.joined){const n=$('#nm');if(n){n.value=P.name}const c2=$('#cd');if(c2&&cdv!==null)c2.value=cdv}
 }
 app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -362,12 +572,17 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(id==='asPlayer'){role='player';render();return}
   if(id==='go'){startGame();return}
   if(id==='rev'){reveal();return}
+  if(id==='toq'){runQ();return}
+  if(id==='replay'){const qq=Q[S.list[S.i]];if(qq&&qq[4])playClip(qq[4]);return}
   if(id==='next'){nextStep();return}
   if(id==='again'){toLobby();return}
-  if(id==='mute'){muted=!muted;store.set('mute',muted);render();return}
+  if(id==='mute'){muted=!muted;store.set('mute',muted);render();if(S.ph==='vid')playClip(Q[S.list[S.i]][4]);return}
   if(id==='fs'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){};return}
-  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=k==='cat'?v:(v==='all'?'all':+v);store.set(k,S[k]);render();return}
+  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level'].includes(k)?v:(v==='all'?'all':+v);store.set(k,S[k]);render();if(role==='host')pushHost();return}
   if(t.dataset.a!==undefined){answer(+t.dataset.a);return}
+  if(id==='resume'){resume();return}
+  if(id==='hintv'){const h=host();if(!h||!room)return;const k=h.g+':'+h.qid;P.hv=P.hv===k?null:k;room.presence({hv:P.hv}).catch(()=>{});render();return}
+  if(t.dataset.team!==undefined){P.team=+t.dataset.team;if(room)room.presence({team:P.team}).catch(()=>{});render();return}
 });
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='jf')return;
   const n=cleanName($('#nm').value);const code=($('#cd').value||'').replace(/\D/g,'');
@@ -378,7 +593,7 @@ app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='jf')retur
     if(taken.has(P.name)){let k=2;while(taken.has(n+' '+k))k++;P.name=n+' '+k;room.presence({name:P.name});render()}},2500);
 });
 document.addEventListener('keydown',e=>{if(role!=='host'||e.target.tagName==='INPUT')return;
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='q')reveal();else if(S.ph==='rev'||S.ph==='board')nextStep()}});
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='vid')runQ();else if(S.ph==='q')reveal();else if(S.ph==='rev'||S.ph==='board')nextStep()}});
 if(URLCODE){role='player'}
 render();
 }
