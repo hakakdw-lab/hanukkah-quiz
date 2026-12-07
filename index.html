@@ -355,8 +355,8 @@ Q.push(
 const BASEN=Q.length;
 const vkey=i=>(i<BASEN&&Q[i]&&typeof Q[i][4]==='string')?Q[i][4]:null;
 function blk(k){if(k==null)k=S.i;if(!S.list)return null;const key=vkey(S.list[k]);if(!key)return null;let a=k,b=k;while(a>0&&vkey(S.list[a-1])===key)a--;while(b<S.list.length-1&&vkey(S.list[b+1])===key)b++;return{pos:k-a+1,n:b-a+1,first:k===a}}
-const sages=()=>Object.entries(S.cand||{}).filter(([n,c])=>c>=8).map(([n])=>n);
-const pmen=(k,w=64)=>`<span class="pm" style="width:${w}px">${menorah(Math.min(8,k|0),false)}</span>`;
+const sages=()=>Object.entries(S.cand||{}).filter(([n,c])=>c>=(S.need||8)).map(([n])=>n);
+const pmen=(k,w=64,nd)=>{nd=nd||(role==='host'?S.need:(host()||{}).need)||8;return `<span class="pm" style="width:${w}px">${menorah(Math.round(8*Math.min(nd,k|0)/nd),false)}</span>`};
 const isOrd=i=>!!(Q[i]&&Q[i][7]);
 const LUCKTXT=['נ: ניקוד רגיל','ג: ניקוד כפול!','ה: חצי ניקוד','פ: השאלה הזאת שווה 0'],LUCKM=[1,2,.5,0];
 const cands=k=>k?`<span class="cds">${'<i></i>'.repeat(Math.min(8,k))}</span>`:'';
@@ -498,7 +498,7 @@ function pushHost(){if(!room||role!=='host')return;
   if(cur>=BASEN&&Q[cur])st.cq=[Q[cur][0],Q[cur][1],Q[cur][2],Q[cur][3]];
   if(S.ph==='rev'||S.ph==='board')st.tg=S.tgain;
   if(inTest()&&S.tst){st.tw=S.tst.who;st.tpen=S.tst.pen;st.tname=S.tst.label;if(S.ph==='trev')st.tres=S.tres}
-  st.isbet=!!(S.betSet&&S.betSet.has(S.i));st.bets=S.bets||{};st.bn=Object.keys(S.bets||{}).length;st.luck=S.luckyRes;st.ordq=isOrd(cur);st.cand=S.cand||{};
+  st.isbet=!!(S.betSet&&S.betSet.has(S.i));st.bets=S.bets||{};st.bn=Object.keys(S.bets||{}).length;st.luck=S.luckyRes;st.ordq=isOrd(cur);st.cand=S.cand||{};st.need=S.need||8;
   if(S.ph==='vid'&&Q[cur]&&typeof Q[cur][4]==='object')st.cv=Q[cur][4];
   if(S.paused&&Q[cur]&&Q[cur][6])st.hvid=Q[cur][6];
   if(S.ph==='cert'){const sc2=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);if(nT()){const ts=S.tscores.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]);st.win=ts[0]?TEAMS[ts[0][0]]:''}else st.win=sc2[0]?sc2[0][0]:''}
@@ -554,7 +554,7 @@ function startGame(){
   S.list=shuffle(units).flat();
   const N=S.list.length;S.betSet=new Set();S.luckySet=new Set();
   if(N>=4){S.betSet.add(N-1);const mid=shuffle([...Array(N).keys()].slice(1,N-1));if(N>=6)S.betSet.add(mid.pop());mid.slice(0,N>=8?3:Math.floor(N/3)).forEach(i=>S.luckySet.add(i))}
-  S.streak={};S.cand={};
+  S.streak={};S.cand={};S.need=Math.max(1,Math.min(8,Math.floor(S.list.length/4)));
   const ns=Math.max(1,Math.round(S.list.length/5));S.stars=new Set(S.list.slice().sort((x,y)=>diff(y)-diff(x)+(Math.random()-.5)*.5).slice(0,ns));
   S.i=0;S.scores={};for(const n of players().keys())S.scores[n]=0;S.tscores=Array(nT()).fill(0);S.tgain=[];S.tused=[];S.lastTest=undefined;S.tst=null;S.gid=Math.random().toString(36).slice(2,8);askQ();
 }
@@ -596,7 +596,7 @@ function reveal(){if(S.ph!=='q')return;clearInterval(S.tick);S.ph='rev';
   for(const n of names){if(!(n in S.scores))S.scores[n]=0;const a=S.ans[n],ok=!!a&&correctA(a.c);S.okm[n]=ok;
     let g=ok?Math.round((1000-500*Math.min(1,a.t/(S.dur*1000)))*m):0;
     if(S.bets[n])g+=ok?S.bets[n]:-S.bets[n];
-    if(ok){S.streak[n]=(S.streak[n]||0)+1;if(S.streak[n]%3===0){g+=500;S.sb.push(n)}if(S.streak[n]%4===0&&(S.cand[n]||0)<8){S.cand[n]=(S.cand[n]||0)+1;S.lit.push(n);if(S.cand[n]===8)S.sage.push(n)}}else S.streak[n]=0;
+    if(ok){S.streak[n]=(S.streak[n]||0)+1;if(S.streak[n]%3===0){g+=500;S.sb.push(n)}if(S.streak[n]%4===0&&(S.cand[n]||0)<S.need){S.cand[n]=(S.cand[n]||0)+1;S.lit.push(n);if(S.cand[n]===S.need)S.sage.push(n)}}else S.streak[n]=0;
     S.gain[n]=g;S.scores[n]+=g}
   if(nT()){const sum=Array(nT()).fill(0),mem=Array(nT()).fill(0);const tm=teamMap();for(const n of players().keys()){const t=tm[n]|0;mem[t]++;sum[t]+=S.gain[n]||0}
     S.tgain=sum.map((v,t)=>mem[t]?Math.round(v/mem[t]):0);S.tgain.forEach((v,t)=>S.tscores[t]=(S.tscores[t]||0)+v)}
@@ -684,7 +684,7 @@ function hostView(){
   }
   if(S.ph==='board'){
     return top+`<h1 class="disp" style="text-align:center;font-size:clamp(32px,4vw,60px)">לוח התוצאות</h1><div class="board">
-      ${sc.slice(0,8).map(([n,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bw">${pmen(S.cand&&S.cand[n],62)}<div class="bar" style="width:${Math.max(18,100*v/mx)}%">${esc(n)}${(S.cand&&S.cand[n])>=8?' · חכם חנוכה':''}</div></div><span>${v}${S.gain[n]?` <small class="mute">${sgn(S.gain[n])}</small>`:''}</span></div>`).join('')||'<p class="mute" style="text-align:center">אין עדיין משתתפים עם ניקוד</p>'}
+      ${sc.slice(0,8).map(([n,v],k)=>`<div class="brow"><span>${k+1}</span><div class="bw">${pmen(S.cand&&S.cand[n],62)}<div class="bar" style="width:${Math.max(18,100*v/mx)}%">${esc(n)}${(S.cand&&S.cand[n])>=S.need?' · חכם חנוכה':''}</div></div><span>${v}${S.gain[n]?` <small class="mute">${sgn(S.gain[n])}</small>`:''}</span></div>`).join('')||'<p class="mute" style="text-align:center">אין עדיין משתתפים עם ניקוד</p>'}
       </div><div class="row"><span class="sp"></span><button class="btn" id="next">${S.i+1>=S.list.length?'לתוצאות הסופיות':'לשאלה הבאה'}</button></div>`;
   }
   // end
@@ -719,7 +719,7 @@ function playerView(){
     <label class="row" style="gap:10px"><input type="checkbox" id="rm" ${P.remote?'checked':''} style="width:24px;height:24px"> אני משחק מרחוק ולא רואה את המסך הגדול</label>
     <p id="jerr" class="small" style="margin:0;color:var(--gold)"></p>
     <button class="btn" type="submit">הצטרפות</button></form></div>`;
-  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span>${h&&h.tm&&P.team!=null?`<span class="chip c${P.team}">${TEAMS[P.team]}</span>`:''}${h&&h.ph!=='lobby'&&h.cand?`<span class="chip" title="החנוכייה שלך">${pmen(h.cand[P.name],40)}<b>${h.cand[P.name]|0}/8</b></span>`:''}<span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
+  const h=host();const me=`<div class="row"><span class="chip">${esc(P.name)}</span>${h&&h.tm&&P.team!=null?`<span class="chip c${P.team}">${TEAMS[P.team]}</span>`:''}${h&&h.ph!=='lobby'&&h.cand?`<span class="chip" title="החנוכייה שלך">${pmen(h.cand[P.name],40)}<b>${h.cand[P.name]|0}/${h.need||8}</b></span>`:''}<span class="sp"></span>${h&&h.sc?`<span class="chip">${(h.sc.find(x=>x[0]===P.name)||[0,0])[1]} נק'</span>`:''}</div>`;
   if(!h)return `<div class="ph">${me}<div class="center"><div style="width:200px">${menorah(1,true)}</div><p class="big disp">מחכים למסך הראשי…</p><p class="mute">${roomState==='ok'?`מחוברים למשחק ${esc(GAME)}. אם שום דבר לא קורה, בדקו שהקוד נכון.`:'מתחברים…'}</p></div></div>`;
   if(h.ph==='lobby')return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">את/ה בפנים!</p>${h.tm?`<p style="margin:0">הקבוצה שלך (אפשר להחליף):</p><div class="tgrid" style="width:100%">${TEAMS.slice(0,h.tm).map((tn,t)=>`<button class="tbox c${t}" data-team="${t}" aria-pressed="${P.team===t}" style="${P.team===t?'outline:4px solid #fff;outline-offset:2px':''}">${tn}</button>`).join('')}</div>`:''}<p class="mute">חכו שהמנחה יתחיל. השאלה תופיע על המסך הגדול, ופה בוחרים תשובה.</p></div></div>`;
   const qq=h.cq||Q[h.qid];
@@ -748,12 +748,12 @@ function playerView(){
   if(h.ph==='rev'){const g=h.gain?h.gain[P.name]|0:0;const picked=h.pick?h.pick[P.name]:undefined;const ok=!!(h.okm&&h.okm[P.name]);
     const right=h.ordq?(qq?qq[2].map(esc).join(' ← '):''):`${LET[h.cor]??''}, ${qq?esc(qq[2][0]):''}`;
     return `<div class="ph">${me}<div class="center"><div class="res ${ok?'ok':'no'}"><div class="big disp">${ok?'נכון!':picked===undefined?'לא נבחרה תשובה':'לא הפעם'}</div><div>${ok?`${sgn(g)} נקודות`:`${h.ordq?'הסדר הנכון':'התשובה הנכונה'}: ${right}${g?` (${sgn(g)})`:''}`}</div></div>
-      ${(h.sage||[]).includes(P.name)?`<div style="width:170px">${menorah(8,true)}</div><p class="big disp" style="margin:0">השלמת את החנוכייה! זכית בתואר חכם חנוכה</p>`:(h.lit||[]).includes(P.name)?`<div style="display:grid;justify-items:center">${pmen((h.cand||{})[P.name],120)}<p class="chip star" style="margin:4px 0 0">נר חדש בחנוכייה שלך: ${(h.cand||{})[P.name]|0} מתוך 8</p></div>`:''}${(h.sb||[]).includes(P.name)?'<p class="chip star">רצף של 3! +500</p>':''}${P.remote&&qq&&qq[3]?`<p class="card small" style="text-align:start;margin:0">${esc(qq[3])}</p>`:''}
+      ${(h.sage||[]).includes(P.name)?`<div style="width:170px">${menorah(8,true)}</div><p class="big disp" style="margin:0">השלמת את החנוכייה! זכית בתואר חכם חנוכה</p>`:(h.lit||[]).includes(P.name)?`<div style="display:grid;justify-items:center">${pmen((h.cand||{})[P.name],120)}<p class="chip star" style="margin:4px 0 0">נר חדש בחנוכייה שלך: ${(h.cand||{})[P.name]|0} מתוך ${h.need||8}</p></div>`:''}${(h.sb||[]).includes(P.name)?'<p class="chip star">רצף של 3! +500</p>':''}${P.remote&&qq&&qq[3]?`<p class="card small" style="text-align:start;margin:0">${esc(qq[3])}</p>`:''}
       ${h.tm&&h.tg&&P.team!=null?`<p style="margin:0">הקבוצה שלך קיבלה +${h.tg[P.team]|0}</p>`:''}${rank?`<p class="big disp">מקום ${rank}</p>`:''}<p class="mute">ההסבר מופיע על המסך הגדול</p></div></div>`;
   }
   const top5=h.tm&&h.ts?h.ts.map((v,t)=>[TEAMS[t],v]).sort((a,b)=>b[1]-a[1]):(h.sc||[]).slice(0,5);
   const lst=`<div class="card" style="width:100%;display:grid;gap:4px">${top5.map(([n,v],k)=>`<div class="row"><b>${k+1}.</b><span class="sp">${esc(n)}</span><b>${v}</b></div>`).join('')}</div>`;
-  if(h.ph==='board')return `<div class="ph">${me}<div class="center"><p class="big disp">${rank?`את/ה במקום ${rank}`:'לוח התוצאות'}</p><div style="display:grid;justify-items:center;gap:2px">${pmen((h.cand||{})[P.name],150)}<span class="mute small">החנוכייה שלך: ${((h.cand||{})[P.name]|0)} מתוך 8 נרות. כל 4 תשובות נכונות ברצף מדליקות נר.</span></div>${lst}<p class="mute">השאלה הבאה תכף מגיעה…</p></div></div>`;
+  if(h.ph==='board')return `<div class="ph">${me}<div class="center"><p class="big disp">${rank?`את/ה במקום ${rank}`:'לוח התוצאות'}</p><div style="display:grid;justify-items:center;gap:2px">${pmen((h.cand||{})[P.name],150)}<span class="mute small">החנוכייה שלך: ${((h.cand||{})[P.name]|0)} מתוך ${h.need||8} נרות. כל 4 תשובות נכונות ברצף מדליקות נר.</span></div>${lst}<p class="mute">השאלה הבאה תכף מגיעה…</p></div></div>`;
   if(h.ph==='cert'){const win=h.win&&(h.win===P.name||(h.tm&&P.team!=null&&h.win===TEAMS[P.team]));return `<div class="ph">${me}<div class="center"><div style="width:200px">${menorah(8,true)}</div><p class="big disp">${win?'זכית בתואר אוהב חנוכה!':`אוהב חנוכה: ${esc(h.win||'')}`}</p>${(h.sages||[]).includes(P.name)?'<p class="chip star" style="font-size:20px">וגם: חכם חנוכה, על השלמת החנוכייה</p>':''}<p class="mute">התעודה מוצגת על המסך הגדול.</p></div></div>`}
   return `<div class="ph">${me}<div class="center"><div style="width:220px">${menorah(8,true)}</div><p class="big disp">${h.tm&&h.ts&&P.team!=null?(()=>{const r=h.ts.map((v,t)=>[t,v]).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===P.team)+1;return r===1?`${TEAMS[P.team]} ניצחו!`:`${TEAMS[P.team]} במקום ${r}`})():rank===1?'ניצחת!':rank?`סיימת במקום ${rank}`:'החידון הסתיים'}</p>${lst}<p class="mute">חג אורים שמח!</p></div></div>`;
 }
