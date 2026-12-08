@@ -539,7 +539,16 @@ b_elasa:{len:31000,svg:BM.S(`${BM.pl(1000,620,'ירושלים',1)}${BM.pl(940,36
   [18500,'יהודה שובר את האגף הימני של בכחידס ורודף אחריו, אבל האגף השמאלי סוגר עליו מאחור.'],[18500,()=>on('a1')],[20500,()=>on('a2')],
   [24500,'יהודה המכבי נופל בקרב. אחיו יונתן ושמעון קוברים אותו במודיעין.'],[25000,()=>{const f=document.getElementById('jFew');if(f)f.style.opacity=.25;on('mark')}]]}
 });
-function playClip(name){if(name&&typeof name==='object'){playMedia(name);return}stopClip();const c=CLIPS[name],st=$('#stage'),cap=$('#cap');if(!c||!st)return;st.innerHTML=c.svg+(S.narr==='-'?'':`<div class="narr" aria-hidden="true">${NARR}</div>`);cap.textContent='';try{speechSynthesis.cancel()}catch(e){}
+/* Real animated segments (e.g. made in Gemini/Veo) that play muted, in order, before a drawn clip. Add more items to a clip's vids list to chain more segments. */
+const VIDS={temple:[{src:'media/temple_01.mp4',caps:[[0,'כ"ה בכסלו. המכבים נכנסים לבית המקדש, שמחים מאוד על הניצחון.'],[13000,'אבל המקדש מוזנח ומלוכלך: היוונים טימאו אותו ואת כל השמנים.'],[26000,'המכבים שבים אל בית ה\', כמו בנים ששבים בשמחה אל בית אביהם.']]}]};
+function playVids(name,list,i){const st=$('#stage'),cap=$('#cap');if(!st)return;if(i>=list.length){playClip(name,1);return}
+  stopClip();const it=list[i];st.innerHTML=`<video id="gvid" muted playsinline autoplay preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000"></video>`+(S.narr==='-'?'':`<div class="narr" aria-hidden="true">${NARR}</div>`);
+  const v=$('#gvid'),bar=$('#cbar');v.muted=true;v.src=it.src;let done=false;const next=()=>{if(done)return;done=true;playVids(name,list,i+1)};
+  v.onended=next;v.onerror=next;v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
+  const go=()=>{for(const [t,x] of (it.caps||[]))clipT.push(setTimeout(()=>{if(cap){cap.textContent=x};say(x)},t))};
+  const pr=v.play();if(pr&&pr.then)pr.then(go,()=>{go()});else go();
+  clipT.push(setTimeout(()=>{if(!done&&v.paused&&v.currentTime===0)next()},8000))}
+function playClip(name,skipV){if(name&&typeof name==='object'){playMedia(name);return}if(!skipV&&typeof name==='string'&&VIDS[name]&&VIDS[name].length){playVids(name,VIDS[name],0);return}stopClip();const c=CLIPS[name],st=$('#stage'),cap=$('#cap');if(!c||!st)return;st.innerHTML=c.svg+(S.narr==='-'?'':`<div class="narr" aria-hidden="true">${NARR}</div>`);cap.textContent='';try{speechSynthesis.cancel()}catch(e){}
   for(const [t,x] of c.steps)clipT.push(setTimeout(()=>{if(typeof x==='string'){cap.textContent=x;say(x)}else x()},t));
   const t0=performance.now(),bar=$('#cbar');const pid=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/c.len);if(bar)bar.style.width=(p*100)+'%';
     if(p>=1){clearInterval(pid);const b=$('#toq');if(b)b.classList.add('pulse')}},200);clipT.push(pid)}
