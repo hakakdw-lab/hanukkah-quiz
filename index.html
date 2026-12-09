@@ -542,7 +542,8 @@ b_elasa:{len:31000,svg:BM.S(`${BM.pl(1000,620,'ירושלים',1)}${BM.pl(940,36
 /* Real animated segments (e.g. made in Gemini/Veo) that play muted, in order, before a drawn clip. Add more items to a clip's vids list to chain more segments. */
 const VIDS={temple:[{src:'media/temple_01.mp4',caps:[[0,'כ"ה בכסלו. המכבים נכנסים בזריזות לבית המקדש, נרגשים ושמחים כמו בנים ששבים אל בית אביהם.'],[6000,'המקדש עומד שלם, אבל מוזנח ומאובק.']]},
  {src:'media/temple_02.mp4',caps:[[0,'מיד הם ממהרים לחפש בין הכדים השבורים: אולי נשאר שמן טהור?']]},
- {src:'media/temple_03.mp4',caps:[[0,'אבל כל השמנים טמאים, והכהן עצוב.'],[3500,'ופתאום, בפינה נסתרת: פך שמן אחד קטן, חתום בחותמו של הכהן הגדול!']]}]};
+ {src:'media/temple_03.mp4',caps:[[0,'אבל כל השמנים טמאים, והכהן עצוב.'],[3500,'ופתאום, בפינה נסתרת: פך שמן אחד קטן, חתום בחותמו של הכהן הגדול!']]},
+ {src:'media/temple_04.mp4',caps:[[0,'בפך יש שמן ליום אחד בלבד. הכהן מדליק את המנורה.'],[3500,'יום שני... יום שלישי... והשמן ממשיך לדלוק!'],[7000,'נס גדול: השמן דלק שמונה ימים!']]}]};
 function playVids(name,list,i){const st=$('#stage'),cap=$('#cap');if(!st)return;if(i>=list.length){playClip(name,1);return}
   stopClip();const it=list[i];st.innerHTML=`<video id="gvid" muted playsinline autoplay preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000"></video>`+(S.narr==='-'?'':`<div class="narr" aria-hidden="true">${NARR}</div>`);
   const v=$('#gvid'),bar=$('#cbar');v.muted=true;v.src=it.src;let done=false;const next=()=>{if(done)return;done=true;playVids(name,list,i+1)};
