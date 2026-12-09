@@ -469,15 +469,24 @@ function spin(tg=1,cx=600,cy=560){const dr=document.getElementById('dr'),fl=docu
     fl.textContent=L[Math.floor(a/90)%4];const sx=.25+.75*Math.sin(Math.PI*((a%90)/90));face.setAttribute('transform',`scale(${sx.toFixed(3)},1)`);
     const tilt=p<1?7*Math.sin(p*60)*(1-p):14;dr.setAttribute('transform',`translate(${cx} ${cy}) rotate(${tilt.toFixed(2)} 0 140)`);
     if(p>=1)clearInterval(id)},30);clipT.push(id)}
-function stopClip(){clipT.forEach(t=>{clearTimeout(t);clearInterval(t)});clipT=[];try{speechSynthesis.cancel()}catch(e){}}
+function stopClip(){clipT.forEach(t=>{clearTimeout(t);clearInterval(t)});clipT=[];capReset();try{speechSynthesis.cancel()}catch(e){}}
+/* caption queue: each caption stays until the narrator finishes it (or until there was time to read it), then the next one */
+let capQ=[],capBusy=false,capGen=0,capWait=[];
+function capReset(){capQ=[];capBusy=false;capGen++;const w=capWait;capWait=[];w.forEach(f=>f(false))}
+function capPush(x){capQ.push(x);if(!capBusy)capNext()}
+function capNext(){const g=capGen,x=capQ.shift();if(x===undefined){capBusy=false;const w=capWait;capWait=[];w.forEach(f=>f(true));return}
+  capBusy=true;const cap=$('#cap');if(cap)cap.textContent=x;say(x).then(()=>{if(g===capGen)clipT.push(setTimeout(()=>{if(g===capGen)capNext()},600))})}
+function capDone(){return new Promise(r=>{if(!capBusy&&!capQ.length)r(true);else capWait.push(r)})}
 /* ---- narrator: a drawn storyteller who speaks the captions with the browser's Hebrew voice ---- */
 const NARR=`<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg"><path d="M14 260Q24 168 100 162Q176 168 186 260z" fill="#1d2b5e"/><path d="M78 166L100 218L122 166z" fill="#fff"/><path d="M86 168l14 30 14-30" fill="none" stroke="#c9d4ff" stroke-width="3"/><rect x="86" y="140" width="28" height="30" fill="#e8b98f"/><circle cx="48" cy="104" r="11" fill="#e8b98f"/><circle cx="152" cy="104" r="11" fill="#e8b98f"/><ellipse cx="100" cy="98" rx="52" ry="60" fill="#f1c9a5"/><path d="M50 84Q46 60 62 50" stroke="#cfcfcf" stroke-width="8" fill="none"/><path d="M150 84Q154 60 138 50" stroke="#cfcfcf" stroke-width="8" fill="none"/><path d="M50 106Q52 192 100 204Q148 192 150 106Q140 150 100 152Q60 150 50 106z" fill="#e3e3e3"/><path d="M76 130Q100 118 124 130Q100 140 76 130z" fill="#d2d2d2"/><ellipse class="mth" cx="100" cy="142" rx="11" ry="4" fill="#7a2f2f"/><g class="eye"><circle cx="81" cy="96" r="5.5" fill="#2a1d00"/><circle cx="119" cy="96" r="5.5" fill="#2a1d00"/></g><path d="M70 84q11-7 22 0M108 84q11-7 22 0" stroke="#bdbdbd" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 50Q100 18 138 50Q100 40 62 50z" fill="#13277a"/><path d="M70 46Q100 26 130 46" stroke="#ffd166" stroke-width="3" fill="none"/></svg>`;
 let heVoice=null;const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();heVoice=vs.find(v=>/^(he|iw)/i.test(v.lang)&&/natural|online|google/i.test(v.name))||vs.find(v=>/^(he|iw)/i.test(v.lang))||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function say(t){const n=document.querySelector('.narr');if(n){n.classList.add('talk');clearTimeout(say.t)}
   const stop=()=>{const m=document.querySelector('.narr');if(m)m.classList.remove('talk')};
-  if(S.narr!=='0'&&!muted&&heVoice){try{const u=new SpeechSynthesisUtterance(t.replace(/[…"]/g,' '));u.voice=heVoice;u.lang=heVoice.lang;u.rate=1;u.onend=stop;speechSynthesis.speak(u);say.t=setTimeout(stop,15000);return}catch(e){}}
-  say.t=setTimeout(stop,Math.min(5000,t.length*70))}
+  const minT=Math.max(2800,t.length*95);const read=new Promise(r=>setTimeout(r,minT));
+  if(S.narr==='1'&&!muted&&heVoice){try{const u=new SpeechSynthesisUtterance(t.replace(/[…"]/g,' '));u.voice=heVoice;u.lang=heVoice.lang;u.rate=.9;
+    const spoke=new Promise(r=>{u.onend=()=>{stop();r()};u.onerror=()=>{stop();r()};say.t=setTimeout(()=>{stop();r()},20000)});speechSynthesis.speak(u);return Promise.all([read,spoke])}catch(e){}}
+  say.t=setTimeout(stop,Math.min(5000,t.length*70));return read}
 /* ---- battle clips: original animated maps (no people drawn), based on 1 Maccabees ---- */
 const BM=(()=>{
   const defs=`<defs><marker id="ahR" markerUnits="userSpaceOnUse" markerWidth="40" markerHeight="40" refX="20" refY="20" orient="auto"><path d="M0 4L40 20L0 36z" fill="#e5484d"/></marker><marker id="ahB" markerUnits="userSpaceOnUse" markerWidth="40" markerHeight="40" refX="20" refY="20" orient="auto"><path d="M0 4L40 20L0 36z" fill="#2f6bff"/></marker>
@@ -540,21 +549,22 @@ b_elasa:{len:31000,svg:BM.S(`${BM.pl(1000,620,'ירושלים',1)}${BM.pl(940,36
   [24500,'יהודה המכבי נופל בקרב. אחיו יונתן ושמעון קוברים אותו במודיעין.'],[25000,()=>{const f=document.getElementById('jFew');if(f)f.style.opacity=.25;on('mark')}]]}
 });
 /* Real animated segments (e.g. made in Gemini/Veo) that play muted, in order, before a drawn clip. Add more items to a clip's vids list to chain more segments. */
-const VIDS={temple:[{src:'media/temple_01.mp4',caps:[[0,'כ"ה בכסלו. המכבים נכנסים בזריזות לבית המקדש, נרגשים ושמחים כמו בנים ששבים אל בית אביהם.'],[6000,'המקדש עומד שלם, אבל מוזנח ומאובק.']]},
- {src:'media/temple_02.mp4',caps:[[0,'מיד הם ממהרים לחפש בין הכדים השבורים: אולי נשאר שמן טהור?']]},
- {src:'media/temple_03.mp4',caps:[[0,'אבל כל השמנים טמאים, והכהן עצוב.'],[3500,'ופתאום, בפינה נסתרת: פך שמן אחד קטן, חתום בחותמו של הכהן הגדול!']]},
- {src:'media/temple_04.mp4',caps:[[0,'בפך יש שמן ליום אחד בלבד. הכהן מדליק את המנורה.'],[3500,'יום שני... יום שלישי... והשמן ממשיך לדלוק!'],[7000,'נס גדול: השמן דלק שמונה ימים!']]}]};
-function playVids(name,list,i){const st=$('#stage'),cap=$('#cap');if(!st)return;if(i>=list.length){playClip(name,1);return}
+const VIDS={temple:[{src:'media/temple_full.mp4',rate:1,caps:[[0,'כ"ה בכסלו. המכבים נכנסים בזריזות לבית המקדש, נרגשים ושמחים כמו בנים ששבים אל בית אביהם.'],[7500,'המקדש עומד שלם, אבל מוזנח ומאובק.'],
+  [12000,'הם מחפשים שמן טהור בין הכדים השבורים, אבל כל השמנים טמאים.'],[16400,'ופתאום, בפינה נסתרת: פך שמן אחד קטן, חתום בחותמו של הכהן הגדול!'],
+  [23900,'בפך יש שמן ליום אחד בלבד. הכהן מדליק את המנורה.'],[28300,'יום שני... יום שלישי... והשמן ממשיך לדלוק!'],[32650,'נס גדול: השמן דלק שמונה ימים!']]}]};
+function playVids(name,list,i){const st=$('#stage'),cap=$('#cap'),bar0=$('#cbar');if(!st)return;if(i>=list.length){const b=$('#toq');if(b)b.classList.add('pulse');if(bar0)bar0.style.width='100%';return}
   stopClip();const it=list[i];st.innerHTML=`<video id="gvid" muted playsinline autoplay preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000"></video>`+(S.narr==='-'?'':`<div class="narr" aria-hidden="true">${NARR}</div>`);
-  const v=$('#gvid'),bar=$('#cbar');v.muted=true;v.src=it.src;let done=false;const next=()=>{if(done)return;done=true;playVids(name,list,i+1)};
-  v.onended=next;v.onerror=next;v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
-  const go=()=>{for(const [t,x] of (it.caps||[]))clipT.push(setTimeout(()=>{if(cap){cap.textContent=x};say(x)},t))};
+  const v=$('#gvid'),bar=$('#cbar');v.muted=true;v.src=it.src;const rt=it.rate||.8;v.defaultPlaybackRate=rt;v.playbackRate=rt;let done=false;const g0=capGen;
+  const next=()=>{if(done)return;done=true;playVids(name,list,i+1)};
+  const fin=()=>{capDone().then(ok=>{if(ok&&g0===capGen)clipT.push(setTimeout(next,700))})};
+  v.onended=fin;v.onerror=next;v.onloadedmetadata=()=>{v.playbackRate=rt};v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'};
+  const go=()=>{for(const [t,x] of (it.caps||[]))clipT.push(setTimeout(()=>capPush(x),t/rt))};
   const pr=v.play();if(pr&&pr.then)pr.then(go,()=>{go()});else go();
   clipT.push(setTimeout(()=>{if(!done&&v.paused&&v.currentTime===0)next()},8000))}
 function playClip(name,skipV){if(name&&typeof name==='object'){playMedia(name);return}if(!skipV&&typeof name==='string'&&VIDS[name]&&VIDS[name].length){playVids(name,VIDS[name],0);return}stopClip();const c=CLIPS[name],st=$('#stage'),cap=$('#cap');if(!c||!st)return;st.innerHTML=c.svg+(S.narr==='-'?'':`<div class="narr" aria-hidden="true">${NARR}</div>`);cap.textContent='';try{speechSynthesis.cancel()}catch(e){}
-  for(const [t,x] of c.steps)clipT.push(setTimeout(()=>{if(typeof x==='string'){cap.textContent=x;say(x)}else x()},t));
+  for(const [t,x] of c.steps)clipT.push(setTimeout(()=>{if(typeof x==='string')capPush(x);else x()},t));const g0=capGen;
   const t0=performance.now(),bar=$('#cbar');const pid=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/c.len);if(bar)bar.style.width=(p*100)+'%';
-    if(p>=1){clearInterval(pid);const b=$('#toq');if(b)b.classList.add('pulse')}},200);clipT.push(pid)}
+    if(p>=1){clearInterval(pid);capDone().then(ok=>{if(!ok||g0!==capGen)return;const b=$('#toq');if(b)b.classList.add('pulse')})}},200);clipT.push(pid)}
 
 Q.push(...VQ);
 Q.push(
@@ -713,7 +723,7 @@ const pres=p=>(p&&p.presence)||{};
 
 /* ---- state ---- */
 let role=null;
-const S={narr:store.get('narr','1'),mus:store.get('mus','yt'),test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:(c=>c==='all'||c>=20?c:40)(store.get('count2',40)),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
+const S={narr:store.get('narr2','0'),mus:store.get('mus','yt'),test:store.get('test','3000'),mode:store.get('mode','0'),hints:store.get('hints','1'),level:store.get('level','0'),tscores:[],tgain:[],hint:false,hide:[],votes:0,vid:store.get('vid','1'),ph:'lobby',cat:store.get('cat','m'),count:(c=>c==='all'||c>=20?c:40)(store.get('count2',40)),dur:store.get('dur',25),list:[],i:0,ord:[0,1,2,3],start:0,ans:{},scores:{},gain:{},gid:'',tick:null,left:0};
 const P={seq:[],bet:null,betKey:'',remote:store.get('remote',false),name:store.get('name',''),joined:false,my:null,deadline:0,lastKey:'',hostSig:null,tick:null};
 
 function onPeers(ch){peers=ch.peers;
@@ -1057,7 +1067,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return
   if(id==='music'){musicOn=!musicOn;store.set('music',musicOn);render();musicSync();return}
   if(id==='mute'){muted=!muted;store.set('mute',muted);render();if(S.ph==='vid')playClip(Q[S.list[S.i]][4]);return}
   if(id==='fs'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){};return}
-  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test','mus','narr'].includes(k)?v:(v==='all'?'all':+v);store.set(k==='count'?'count2':k,S[k]);render();if(role==='host')pushHost();return}
+  const seg=t.closest('.seg');if(seg){const k=seg.dataset.k,v=t.dataset.v;S[k]=['cat','vid','mode','hints','level','test','mus','narr'].includes(k)?v:(v==='all'?'all':+v);store.set(k==='count'?'count2':k==='narr'?'narr2':k,S[k]);render();if(role==='host')pushHost();return}
   if(t.dataset.a!==undefined){answer(+t.dataset.a);return}
   if(id==='resume'){resume();return}
   if(id==='afterspin'){if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}return}
