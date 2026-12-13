@@ -1146,7 +1146,22 @@ app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='jf')retur
 document.addEventListener('keydown',e=>{if(role!=='host'||e.target.tagName==='INPUT')return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();if(S.ph==='vid')readQ();else if(S.ph==='qread')runQ();else if(S.ph==='vintro')nextPre();else if(S.ph==='q')reveal();else if(S.ph==='test')revealTest();else if(S.ph==='spin'){if(S.luckyRes==null)S.luckyRes=S.lt;nextPre()}else if(S.ph==='bet')nextPre();else if(['rev','board','trev'].includes(S.ph))nextStep()}});
 if(URLCODE){role='player'}
-render();
+if(params.get('watch'))watchMode();else render();
+/* ---- watch mode (?watch=1): play the quiz's clips with captions and recorded narration, no game ---- */
+function watchMode(){
+  const T={temple:'פך השמן (סרטון Gemini)',dedic:'טהרת המקדש וחנוכת המזבח',light:'הדלקת נרות בלילה הרביעי',door:'החנוכייה ליד הפתח',dreidel:'משחק הסביבון',shabbat:'חנוכה בערב שבת',
+    b_horon:'קרב מעלה בית חורון',b_emmaus:'קרב עמאוס',b_zur:'קרב בית צור',b_zecharia:'קרב בית זכריה',b_elasa:'קרב אלעשה'};
+  const names=Object.keys(T).filter(k=>CLIPS[k]||VIDS[k]);let all=false,cur=-1;
+  app.innerHTML=`<div style="max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:12px">
+    <div class="row" style="flex-wrap:wrap;gap:8px"><h1 class="disp" style="margin:0;font-size:clamp(26px,3vw,40px)">סרטוני החידון</h1><span class="sp"></span>
+      <button class="btn" id="wAll">▶ הפעלת כל הסרטונים ברצף</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px">${names.map((k,i)=>`<button class="btn ghost" data-w="${i}" style="font-size:16px;padding:6px 12px">${T[k]}</button>`).join('')}</div>
+    <p class="mute" id="wNow" style="margin:0;text-align:center;font-size:20px">בחרו סרטון, או הפעילו את כולם ברצף</p>
+    <div class="stage" id="stage"></div><div class="cbarw"><i id="cbar"></i></div><p class="cap" id="cap"></p><button id="toq" hidden></button></div>`;
+  const go=i=>{cur=i;$('#toq').classList.remove('pulse');$('#wNow').textContent=T[names[i]];playClip(names[i])};
+  new MutationObserver(()=>{if($('#toq').classList.contains('pulse')){if(all&&cur<names.length-1)setTimeout(()=>go(cur+1),2500);else{all=false;$('#wNow').textContent=T[names[cur]]+' · הסתיים'}}}).observe($('#toq'),{attributes:true});
+  app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='wAll'){all=true;go(0)}else if(t.dataset.w!=null){all=false;go(+t.dataset.w)}});
+}
 }
 app.addEventListener('change',e=>{if(e.target.id==='musurl'){musicUrl=e.target.value.trim();store.set('musurl2',musicUrl);musicSync()}});
 </script>
